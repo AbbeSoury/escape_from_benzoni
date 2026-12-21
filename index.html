@@ -10,7 +10,7 @@
 body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.13;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
 .game{width:min(100%,1050px);border:3px solid var(--gold);padding:clamp(12px,3vw,26px);background:#302118;box-shadow:0 0 0 7px #6b3b26,0 20px 70px #000;position:relative}
 .top{text-align:center;border-bottom:1px solid var(--muted);padding-bottom:16px}.eyebrow{letter-spacing:.28em;color:var(--gold);font:11px 'DM Mono',monospace}.logo{font:clamp(34px,7vw,68px) Rye,serif;line-height:1;color:#f5d69c;text-shadow:4px 4px #9c4428;margin:8px 0}.subtitle{font-size:12px;letter-spacing:.2em;color:#d9a968}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}.stat{background:#1b1410;border:1px solid #8e603d;padding:9px;text-align:center}.stat small{display:block;color:#bd9665;font:10px 'DM Mono',monospace;text-transform:uppercase}.stat b{font:20px 'DM Mono',monospace;color:#ffe4ae}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:16px 0}.stat{background:#1b1410;border:1px solid #8e603d;padding:9px;text-align:center}.stat small{display:block;color:#bd9665;font:10px 'DM Mono',monospace;text-transform:uppercase}.stat b{font:20px 'DM Mono',monospace;color:#ffe4ae}
 .layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(190px,.7fr);gap:14px}.scene{border:2px solid #a4774d;background:#211812;min-height:280px;position:relative;overflow:hidden}.scene-art{height:220px;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 80%,#99512c 0,#482b1d 50%,#1d1713 100%);position:relative}.scene-art:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 28px,#d7a45a12 29px 30px),linear-gradient(90deg,transparent 49%,#d7a45a22 50%,transparent 51%)}
 .door{position:absolute;bottom:0;width:36%;height:88%;border:7px solid #9a643b;background:linear-gradient(90deg,#2c1c15,#5d3721,#21160f);box-shadow:inset 0 0 20px #000}.door:after{content:"";position:absolute;right:12px;top:50%;width:9px;height:9px;background:var(--gold);border-radius:50%}
 .floor-tag{position:absolute;top:12px;left:12px;background:#1a120edb;color:#f3cb83;border:1px solid #bd854a;padding:6px 10px;font:12px 'DM Mono',monospace}
@@ -25,77 +25,98 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.13;ba
 </style></head>
 <body><main class="game">
 <header class="top"><div class="eyebrow">UNE AVENTURE DONT TU ES LE HÉROS</div><h1 class="logo">ESCAPE FROM BENZONI</h1><div class="subtitle">LE GYMNASE • SAINT-MANDÉ • 1978 ?</div></header>
-<section class="stats" aria-label="Statistiques"><div class="stat"><small>Vie</small><b id="hp">10</b></div><div class="stat"><small>Sang-froid</small><b id="nerve">6</b></div><div class="stat"><small>Objets</small><b id="items">0</b></div><div class="stat"><small>Étage</small><b id="floor">-3</b></div></section>
+<section class="stats" aria-label="Statistiques"><div class="stat"><small>Vie</small><b id="hp">10</b></div><div class="stat"><small>Sang-froid</small><b id="nerve">6</b></div><div class="stat"><small>Objets</small><b id="items">0</b></div><div class="stat"><small>Étage</small><b id="floor">-3</b></div><div class="stat"><small>Pas</small><b id="steps">0</b></div><div class="stat"><small>Philippe</small><b id="distance">45 m</b></div></section>
 <div class="layout"><section><div class="scene"><div class="scene-art"><span class="floor-tag" id="floorName">-3 • LE TERRAIN</span><div class="door"></div><div class="figure" id="figure">🏃</div></div><div class="scene-caption" id="caption">Le terrain est désert. Enfin… presque.</div></div><div class="panel"><h2 id="sceneTitle">Le coup de sifflet</h2><p id="story">Valentin reprend ses esprits au bord du terrain. Les néons grésillent. Quelque part dans le gymnase, une voix pâteuse résonne dans les haut-parleurs.</p><p class="quote" id="quote">« VALOUUUUU viens me voir je vais te bander ! »</p><div class="choices" id="choices"></div><div class="log" id="log" aria-live="polite">OBJECTIF : atteindre le rez-de-chaussée.</div></div></section>
 <aside class="sidebar"><div class="panel"><h2>Les poursuivants</h2><div class="villain"><div class="portrait">🥸</div><div><strong>Philippe</strong><small>Le traqueur • quelque part derrière toi</small></div></div><div class="villain"><div class="portrait">🤢</div><div><strong>Jacques Faure</strong><small>Boss errant • projectile douteux</small></div></div></div><div class="panel"><h2>Dans tes poches</h2><div class="inventory" id="inventory"><span class="chip">Rien du tout</span></div></div><div class="panel"><h2>Règle de survie</h2><p>Fouille, prends des risques et garde ton sang-froid. Chaque choix peut aider Valentin… ou le ralentir.</p></div></aside></div>
 <footer class="footer"><span>BENZONI PICTURES • ÉDITION 1978</span><span>PROTOTYPE 0.1</span></footer>
 </main>
 <script>
 const floors=[
- {id:-3,name:"LE TERRAIN",caption:"Le terrain est désert. Enfin… presque.",title:"Le coup de sifflet",story:"Valentin reprend ses esprits au bord du terrain. Les néons grésillent. Quelque part dans le gymnase, une voix pâteuse résonne dans les haut-parleurs.",quote:"« VALOUUUUU viens me voir je vais te bander ! »",figure:"🏃"},
- {id:-2,name:"LES VESTIAIRES",caption:"L'odeur de chlore a perdu la bataille.",title:"Les vestiaires",story:"Des casiers cabossés bordent le mur. Une porte métallique bloque l'escalier supérieur.",quote:"« Valou ? Je sais que tu es là… »",figure:"🚪"},
- {id:-1,name:"LES SALLES",caption:"Un escalier métallique mène vers la lumière.",title:"Le couloir des salles",story:"Des affiches de gymnastique se décollent. Une porte bat lentement. Il ne reste qu'un étage avant la sortie.",quote:"Un rire gras rebondit dans la cage d'escalier.",figure:"🪜"},
- {id:0,name:"LE RDC",caption:"De l'air frais. La liberté est à quelques mètres.",title:"La sortie",story:"La porte vitrée donne sur Saint-Mandé. Valentin entend des pas précipités derrière lui. C'est maintenant ou jamais.",quote:"« VALOUUUUU ! ATTENDS ! »",figure:"🚪"}
+{id:-3,name:"LE TERRAIN",caption:"Le terrain est désert. Enfin… presque.",title:"Le coup de sifflet",story:"Valentin reprend ses esprits au bord du terrain. Les néons grésillent. Une voix pâteuse résonne dans les haut-parleurs. Il faut trouver une sortie et ne surtout pas traîner.",quote:"« VALOUUUUU viens me voir je vais te bander ! »",figure:"🏃"},
+{id:-2,name:"LES VESTIAIRES",caption:"L'odeur de chlore a perdu la bataille.",title:"Les vestiaires",story:"Des casiers cabossés bordent le mur. La porte de l'escalier est verrouillée. Chaque seconde perdue rapproche Philippe.",quote:"« Valou ? Je sais que tu es là… »",figure:"🚪"},
+{id:-1,name:"LES SALLES",caption:"Un escalier métallique mène vers la lumière.",title:"Le couloir des salles",story:"Des affiches de gymnastique se décollent. L'escalier du rez-de-chaussée est tout proche. Derrière toi, les pas accélèrent.",quote:"Un rire gras rebondit dans la cage d'escalier.",figure:"🪜"},
+{id:0,name:"LE RDC",caption:"De l'air frais. La liberté est à quelques mètres.",title:"La sortie",story:"La porte vitrée donne sur Saint-Mandé. Philippe est juste derrière. C'est maintenant ou jamais.",quote:"« VALOUUUUU ! ATTENDS ! »",figure:"🚪"}
 ];
 const $=id=>document.getElementById(id);
-let state;
-function freshState(){return {floor:-3,hp:10,nerve:6,items:[],searched:[],rested:[],seenBoss:false,boss:false,ended:false,pressure:0}}
-state=freshState();
+const fresh=()=>({floor:-3,hp:10,nerve:6,items:[],searched:[],rested:[],steps:0,distance:45,ended:false,boss:false,seenBoss:false});
+let state=fresh();
 function update(){
  const f=floors[state.floor+3];
  $('hp').textContent=state.hp;$('nerve').textContent=state.nerve;$('items').textContent=state.items.length;$('floor').textContent=state.floor;
+ $('steps').textContent=state.steps;$('distance').textContent=Math.max(0,state.distance)+' m';
  $('floorName').textContent=f.id+" • "+f.name;$('caption').textContent=f.caption;$('sceneTitle').textContent=f.title;
  $('story').textContent=f.story;$('quote').textContent=f.quote;$('figure').textContent=f.figure;
  $('inventory').replaceChildren();
- if(!state.items.length){const chip=document.createElement('span');chip.className='chip';chip.textContent='Rien du tout';$('inventory').append(chip)}
- state.items.forEach(item=>{const chip=document.createElement('span');chip.className='chip';chip.textContent=item;$('inventory').append(chip)});
+ if(!state.items.length){const c=document.createElement('span');c.className='chip';c.textContent='Rien du tout';$('inventory').append(c)}
+ state.items.forEach(x=>{const c=document.createElement('span');c.className='chip';c.textContent=x;$('inventory').append(c)});
 }
-function buttons(options){$('choices').replaceChildren();options.forEach(o=>{const b=document.createElement('button');b.className='choice';b.textContent=o.label;b.onclick=o.action;$('choices').append(b)})}
+function buttons(opts){$('choices').replaceChildren();opts.forEach(o=>{const b=document.createElement('button');b.className='choice';b.textContent=o.label;b.onclick=o.action;$('choices').append(b)})}
 function log(t){$('log').textContent=t}
-function damage(hp,nerve=0){state.hp=Math.max(0,state.hp-hp);state.nerve=Math.max(0,state.nerve-nerve);if(state.hp===0)lose()}
-function lose(){state.ended=true;$('sceneTitle').textContent='VALENTIN EST À BOUT';$('story').textContent='Épuisé, Valentin s’effondre dans le couloir. Le gymnase a gagné cette manche.';$('quote').textContent='FIN DE PARTIE';$('figure').textContent='💀';$('caption').textContent='RETOUR AU TERRAIN';buttons([{label:'Recommencer',action:restart}]);log('PARTIE TERMINÉE.')}
-function restart(){state=freshState();update();render();log('Nouvelle partie. Bonne chance, Valentin.')}
+function consume(steps,reason){
+ state.steps+=steps;
+ // Les pas représentent le temps et le bruit : Philippe gagne du terrain.
+ const pursuit=steps*2;
+ state.distance=Math.max(0,state.distance-pursuit);
+ if(state.distance===0){philippeCatches(reason);return false}
+ update();return true;
+}
+function lose(){state.ended=true;$('sceneTitle').textContent='VALENTIN EST À BOUT';$('story').textContent='Valentin n’a plus la force de continuer. Philippe l’a rattrapé dans les couloirs du gymnase.';$('quote').textContent='FIN DE PARTIE';$('figure').textContent='💀';$('caption').textContent='LE GYMNASE A GAGNÉ';buttons([{label:'Recommencer',action:restart}]);log('PARTIE TERMINÉE.')}
+function damage(amount){state.hp=Math.max(0,state.hp-amount);update();if(state.hp===0)lose()}
+function escapeDamage(){return Math.max(1,Math.ceil(4-state.nerve/3-(state.items.includes('Chaussure de course')?1:0)))}
+function philippeCatches(reason){
+ state.distance=0;state.ended=true;
+ $('sceneTitle').textContent='PHILIPPE T’A RATTRAPÉ';
+ $('story').textContent='Tu as trop traîné. Philippe te barre le passage. Il est impossible à vaincre : aucun combat ne peut le battre. La seule option est de tenter une fuite désespérée.';
+ $('quote').textContent='« VALOUUUUU viens me voir je vais te bander ! »';$('figure').textContent='😱';
+ log('RATTRAPÉ : '+reason+' — fuite obligatoire.');
+ buttons([{label:'FUIR ! (perte de '+escapeDamage()+' PV)',action:()=>{
+  const cost=escapeDamage();state.hp=Math.max(0,state.hp-cost);state.distance=18;state.steps+=5;state.ended=false;
+  if(state.hp===0){lose();return}
+  update();$('sceneTitle').textContent='TU AS RÉUSSI À T’ÉCHAPPER';$('story').textContent='Tu profites d’un instant d’inattention pour détaler. Philippe est encore derrière toi, mais tu as repris quelques mètres. Ne ralentis plus.';$('quote').textContent='« REVIENS ICI VALOUUUUU ! »';$('figure').textContent='🏃';log('Fuite réussie : -'+cost+' PV, +5 pas, Philippe à 18 m.');render();
+ }}]);
+}
+function restart(){state=fresh();update();render();log('Nouvelle partie. Philippe a 45 mètres d’avance sur toi.')}
 function encounterJacques(){
  state.boss=true;state.seenBoss=true;update();
- $('sceneTitle').textContent='JACQUES FAURE SURGIT !';
- $('story').textContent='Un homme massif déboule du local de rangement. Il brandit une couche usagée comme une arme légendaire. Valentin doit réagir !';
- $('quote').textContent='« PRENDS ÇA, VALENTIN ! »';$('figure').textContent='🤢';
- log('BOSS RENCONTRÉ : choisis comment réagir.');
+ $('sceneTitle').textContent='JACQUES FAURE SURGIT !';$('story').textContent='Jacques surgit avec une couche usagée. Ce n’est pas le moment de s’éterniser : Philippe se rapproche pendant que tu gères cette menace.';$('quote').textContent='« PRENDS ÇA, VALENTIN ! »';$('figure').textContent='🤢';
+ log('ÉVÉNEMENT : chaque action coûte des pas.');
  buttons([
-  {label:'Esquiver la couche (sang-froid -1)',action:()=>{state.nerve=Math.max(0,state.nerve-1);state.boss=false;update();log('Esquive réussie. Jacques reste derrière toi.');render()}},
-  {label:'Lui lancer la chaussure (si disponible)',action:()=>{if(!state.items.includes('Chaussure')){log('Tu n’as pas de chaussure à lancer !');return}state.items=state.items.filter(x=>x!=='Chaussure');state.boss=false;update();log('La chaussure atteint sa cible. Jacques est sonné !');render()}},
-  {label:'Fuir en encaissant le choc (-2 vie)',action:()=>{damage(2,1);state.boss=false;if(!state.ended){update();log('Tu files sans demander ton reste.');render()}}}
+ {label:'Esquiver et repartir (2 pas)',action:()=>{state.boss=false;if(!consume(2,'Jacques t’a ralenti'))return;state.nerve=Math.min(10,state.nerve+1);update();log('Tu esquives. +1 sang-froid.');render()}},
+ {label:'Repousser Jacques (3 pas, -1 PV)',action:()=>{state.boss=false;if(!consume(3,'Le face-à-face avec Jacques a duré trop longtemps'))return;damage(1);if(!state.ended){log('Tu le repousses juste assez pour passer.');render()}}},
+ {label:'Fuir immédiatement (1 pas)',action:()=>{state.boss=false;if(!consume(1,'La fuite devant Jacques t’a ralenti'))return;update();log('Tu ne demandes pas ton reste et tu repars en courant.');render()}}
  ]);
 }
 function advance(){
  if(state.floor===0){win();return}
  if(state.floor===-2&&!state.items.includes('Clé rouillée')){
-  $('sceneTitle').textContent='ESCALIER VERROUILLÉ';$('story').textContent='La porte métallique est verrouillée. Il te faut une clé pour continuer. Les vestiaires sont le meilleur endroit pour en trouver une.';$('quote').textContent='Un bruit de pas se rapproche dans ton dos.';$('figure').textContent='🔒';
-  log('ACCÈS BLOQUÉ : trouve la clé rouillée.');render();return;
+ $('sceneTitle').textContent='ESCALIER VERROUILLÉ';$('story').textContent='La porte métallique est verrouillée. Il te faut une clé pour continuer. Les vestiaires sont le meilleur endroit pour en trouver une.';$('quote').textContent='Les pas de Philippe se rapprochent…';$('figure').textContent='🔒';log('ACCÈS BLOQUÉ : trouve la clé.');render();return;
  }
- state.floor++;state.pressure++;update();
- if(state.floor===0){render();return}
+ if(!consume(3,'Tu as trop tardé dans les escaliers'))return;
+ state.floor++;update();
+ if(state.floor===0){win();return}
  if(!state.seenBoss&&Math.random()<0.38){encounterJacques();return}
- log('Tu avances. Les pas de Philippe résonnent derrière toi.');render();
+ log('Tu changes d’étage. Philippe n’est plus qu’à '+state.distance+' mètres.');render();
 }
 function render(){
  if(state.ended||state.boss)return;
- const options=[];
- options.push({label:state.searched.includes(state.floor)?'Fouille déjà effectuée':'Fouiller la pièce',action:()=>{
-  if(state.searched.includes(state.floor)){log('Tu as déjà fouillé cette pièce.');return}
+ const opts=[];
+ opts.push({label:state.searched.includes(state.floor)?'Pièce déjà fouillée':'Fouiller la pièce (4 pas)',action:()=>{
+  if(state.searched.includes(state.floor)){log('Tu as déjà fouillé ici.');return}
+  if(!consume(4,'La fouille t’a fait perdre trop de temps'))return;
   state.searched.push(state.floor);
-  if(state.floor===-3){state.items.push('Chaussure');log('Tu récupères une chaussure de sport. Elle pourrait servir de projectile.')}
-  else if(state.floor===-2&&!state.items.includes('Clé rouillée')){state.items.push('Clé rouillée');state.nerve=Math.min(10,state.nerve+1);log('Dans un casier, tu trouves une clé rouillée. +1 sang-froid.')}
-  else {state.items.push('Barre céréalière');state.hp=Math.min(10,state.hp+1);log('Une barre céréalière oubliée. +1 vie.')}
+  if(state.floor===-3){state.items.push('Chaussure');log('Tu récupères une chaussure.')}
+  else if(state.floor===-2&&!state.items.includes('Clé rouillée')){state.items.push('Clé rouillée');state.nerve=Math.min(10,state.nerve+1);log('Clé rouillée trouvée. +1 sang-froid.')}
+  else {state.items.push('Barre céréalière');state.hp=Math.min(10,state.hp+1);log('Barre céréalière trouvée. +1 PV.')}
   update();render();
  }});
- options.push({label:state.rested.includes(state.floor)?'Tu as déjà repris ton souffle ici':'Se cacher et reprendre son souffle',action:()=>{
-  if(state.rested.includes(state.floor)){log('Tu as déjà récupéré dans cette pièce.');return}
-  state.rested.push(state.floor);state.hp=Math.min(10,state.hp+2);state.nerve=Math.min(10,state.nerve+1);update();log('Tu reprends ton souffle. +2 vie, +1 sang-froid.');render();
+ opts.push({label:state.rested.includes(state.floor)?'Repos déjà pris':'Se cacher et récupérer (5 pas)',action:()=>{
+  if(state.rested.includes(state.floor)){log('Tu as déjà récupéré ici.');return}
+  if(!consume(5,'Tu t’es caché trop longtemps'))return;
+  state.rested.push(state.floor);state.hp=Math.min(10,state.hp+2);state.nerve=Math.min(10,state.nerve+1);update();log('Tu récupères +2 PV et +1 sang-froid, mais Philippe se rapproche.');render();
  }});
- options.push({label:'Prendre l’escalier vers l’étage supérieur',action:advance});
- buttons(options);
+ opts.push({label:'Courir vers l’étage supérieur (3 pas)',action:advance});
+ buttons(opts);
 }
-function win(){state.ended=true;$('sceneTitle').textContent='LIBERTÉ !';$('story').textContent='Valentin jaillit sur le trottoir. La porte claque derrière lui. Pour la première fois depuis le début de cette histoire, le silence est agréable.';$('quote').textContent='FIN DU PREMIER CHAPITRE — À SUIVRE…';$('figure').textContent='🏆';$('caption').textContent='SAINT-MANDÉ • À L’AIR LIBRE';buttons([{label:'Recommencer l’aventure',action:restart}]);log('SUCCÈS : Valentin est sorti du gymnase.')}
+function win(){state.ended=true;$('sceneTitle').textContent='LIBERTÉ !';$('story').textContent='Valentin jaillit sur le trottoir. Philippe reste bloqué derrière la porte. Tu as réussi à t’échapper du gymnase.';$('quote').textContent='FIN DU PREMIER CHAPITRE — À SUIVRE…';$('figure').textContent='🏆';$('caption').textContent='SAINT-MANDÉ • À L’AIR LIBRE';buttons([{label:'Recommencer l’aventure',action:restart}]);log('SUCCÈS : Valentin est sorti du gymnase.')}
 update();render();
 </script></body></html>
