@@ -1,0 +1,17 @@
+# Escape from Benzoni
+
+Aventure narrative de fuite dans un gymnase souterrain, navigateur natif (HTML/CSS/JavaScript).
+
+## Lancer
+Ouvrir `index.html` dans un navigateur moderne. Aucun build ni dépendance n'est nécessaire.
+
+## Chapitre 1 — Prototype 0.2
+- Quatre niveaux : terrain (-3), vestiaires (-2), salles (-1), rez-de-chaussée.
+- Parcours à embranchements et choix à conséquences.
+- Ressources : vie, sang-froid, endurance, agilité, chance, objets.
+- Poursuite de Philippe mesurée en mètres ; s'il rattrape Valentin, seule la fuite est possible.
+- Exploration, raccourcis, code de casier, badge, plan d'évacuation, alarme et plusieurs sorties.
+- Rencontre avec Jacques Faure et choix de réaction.
+- Plusieurs fins selon les objets et les décisions.
+
+La durée cible de 5 à 10 minutes est une hypothèse de conception à valider par des tests. Les scènes, coûts et distances restent à équilibrer. Les personnages sont des caricatures fictionnelles.
