@@ -1,23 +1,40 @@
 # Bible graphique — Escape from Benzoni
 
-Version : 1.0  
-Référence : capture d'écran fournie le 22 décembre 2026  
-Statut : direction de production proposée à partir de la référence visuelle.
+Version : 1.1  
+Mise à jour : 22 décembre 2026  
+Statut : direction artistique de référence.
 
-## 1. Intention artistique
+## 1. Principe fondamental : deux rendus complémentaires
 
-Aventure narrative de fuite dans un gymnase souterrain. L'image doit évoquer une jaquette de jeu 16-bit / borne d'arcade oubliée, imprimée sur un vieux poster des années 70 : chaleureuse, granuleuse, dramatique et comique.
+**Les personnages sont en pixel art. Les décors ne sont PAS en pixel art.**
 
-La référence combine trois niveaux de lecture :
-- une interface de jeu très lisible, encadrée comme une affiche ;
-- une scène centrale en pixel art isométrique / pseudo-3D, avec fuite et menace ;
-- des portraits illustrés très expressifs, traités comme des cartes de personnages.
+Le jeu assume un contraste volontaire entre des personnages rétro en pixel art, très lisibles et caricaturaux, et des environnements illustrés avec une esthétique graphique des années 1970.
 
-L'ambiance est celle d'une comédie horrifique absurde. La menace doit être immédiatement compréhensible, sans basculer dans le gore réaliste.
+Ne pas appliquer le pixel art, le dithering de pixels ou le rendu basse résolution aux décors. Ne pas chercher à uniformiser les deux familles en les faisant ressembler au même médium : leur contraste fait partie de l'identité visuelle.
+
+### Personnages
+- Pixel art 16-bit, silhouettes nettes, contours marqués.
+- Sprites à résolution maîtrisée, agrandis en nearest-neighbor.
+- Palette chaude, ombres en aplats, détails simplifiés pour rester lisibles en jeu.
+- Expressions caricaturales et poses immédiatement compréhensibles.
+- Transparence PNG pour les sprites et portraits détourés.
+
+### Décors et environnements
+- Illustration numérique peinte / dessinée, non pixelisée.
+- Direction artistique inspirée des affiches, pochettes et illustrations éditoriales des années 1970.
+- Architecture de gymnase municipal français : carrelage, béton peint, parquet, casiers métalliques, bancs, douches, fenêtres et matériel de sport.
+- Formes légèrement simplifiées et graphiques, mais volumes, matières et éclairage détaillés.
+- Texture papier imprimé, grain analogique discret, aplats de couleur, ombres peintes et lumière chaude.
+- Cadrages cinématographiques et perspective cohérente entre les salles.
+- Aucun personnage incrusté dans les backgrounds : les personnages pixel art sont superposés dans le jeu.
+
+### Interface
+- Habillage de type affiche rétro 70s : panneaux crème, filets brun foncé, rouges brique et oranges.
+- Typographie épaisse, expressive, inspirée de la signalétique et des affiches vintage.
+- Les éléments UI sont séparés du décor et le texte est rendu par le jeu, pas peint dans les images.
+- Les cadres et boutons peuvent avoir une texture imprimée légère, sans pixel art obligatoire.
 
 ## 2. Palette
-
-Palette de départ à conserver de manière cohérente :
 
 | Rôle | Couleur | Hex |
 |---|---|---|
@@ -29,21 +46,36 @@ Palette de départ à conserver de manière cohérente :
 | Crème papier | Fonds d'interface | #F3D7A0 |
 | Jaune pâle | Texte et reflets | #FFE8BD |
 | Gris chaud | Carrelage et béton | #8B7663 |
+| Bleu pétrole | Carrelage, métal et ombres froides | #34424A |
+| Vert sauge | Détails secondaires et signalétique | #75805B |
 
 Règles :
-- les contours sont brun très sombre, jamais noir pur ;
+- les ombres profondes tirent vers le brun rouge, pas vers le noir pur ;
 - les lumières sont chaudes, même dans les scènes inquiétantes ;
 - le rouge brique signale le danger, pas tous les éléments interactifs ;
-- la crème sert de contraste principal pour garantir la lecture.
+- la crème sert de contraste principal pour garantir la lecture ;
+- le bleu pétrole et le gris bleuté équilibrent les grandes surfaces orange ;
+- éviter une dominante orange uniforme : conserver des zones neutres, du contraste et des variations de température.
 
-## 3. Texture et rendu
+## 3. Rendu des décors
 
-- Pixel art détaillé, résolution de travail basse puis agrandissement en nearest-neighbor.
-- Volumes lisibles, silhouettes fortes, ombres en aplats et dithering parcimonieux.
-- Grain d'impression / trame légère appliqué en surcouche ; ne pas brouiller les sprites.
-- Bords des panneaux légèrement irréguliers, effet affiche ancienne.
-- Éviter les gradients lisses modernes, les reflets 3D réalistes et les contours vectoriels trop propres.
-- Les portraits peuvent être plus peints et caricaturaux que les sprites de jeu, mais doivent garder la même palette et les mêmes proportions de visage.
+Référence : illustration rétro éditoriale des années 1970, entre décor de film, affiche de cinéma et peinture de décor stylisée.
+
+À rechercher :
+- murs en béton peint avec soubassement bleu-gris et bande rouge ;
+- casiers métalliques rouge-orangé, bancs en bois verni, carrelage beige ;
+- parquet usé, néons chauds, fenêtres hautes, tuyauteries apparentes ;
+- affiches sportives anciennes, panneaux de signalisation, mobilier municipal ;
+- éclairage dramatique mais crédible : néons, lumière de fenêtre, zones d'ombre ;
+- grain d'impression, légères imperfections de papier et texture de peinture.
+
+À éviter :
+- pixel art, voxels, sprites géants ou dithering visible dans les décors ;
+- rendu 3D photoréaliste, matériaux brillants et éclairage contemporain ;
+- style cartoon enfantin ou esthétique mobile game générique ;
+- orange fluo partout, filtre sépia uniforme ou décor trop sombre ;
+- texte illisible généré dans les affiches et panneaux ;
+- personnages ou silhouettes humaines intégrés aux backgrounds.
 
 ## 4. Composition de l'écran
 
@@ -52,6 +84,8 @@ Répartition indicative dérivée de la capture :
 - Zone centrale : barre d'état en haut, scène jouable au centre, dialogue et choix en bas.
 - Colonne droite : portrait de la menace principale, portrait du boss, puis vignettes de navigation des niveaux.
 - Encadrement crème épais, coins arrondis irréguliers, fond brun sombre.
+
+Les décors occupent la scène centrale et doivent rester lisibles derrière les personnages pixel art. Prévoir des zones de contraste visuel suffisantes pour que les sprites ne se perdent pas dans les textures.
 
 Ne pas figer ces proportions dans les images : produire les éléments séparément pour garder une interface responsive.
 
@@ -65,78 +99,85 @@ Chaque personnage doit avoir une fiche de référence avec :
 - vues et animations nécessaires ;
 - éléments qui ne doivent jamais varier entre les générations.
 
-Les personnages représentés sont des personnages de fiction. Les portraits doivent rester caricaturaux et stylisés ; ne pas les présenter comme des photographies ou des faits concernant des personnes réelles.
+Les personnages sont des personnages de fiction. Les portraits restent caricaturaux et stylisés.
 
 ## 6. Spécifications de production proposées
 
-Ces dimensions sont des cibles de travail à valider dans le jeu, pas des contraintes du moteur.
+Ces dimensions sont des cibles de travail à valider dans le jeu.
 
-| Famille | Format de travail | Fond | Remarques |
+| Famille | Format de travail | Fond | Rendu |
 |---|---|---|---|
-| Décors de niveau | 960×540 ou 1280×720 | opaque | Une composition par niveau et variantes d'état |
-| Sprites personnages | hauteur 96–160 px | transparent | Frames alignées, même échelle |
-| Portraits | 512×512 | transparent ou fond de carte séparé | Expression très lisible |
-| Objets | 96×96 ou 128×128 | transparent | Silhouette claire |
-| Icônes UI | 32×32 ou 48×48 | transparent | Contraste élevé |
-| Cartes de niveau | 256×320 | opaque | Cadrage vertical récurrent |
-| Logo | 1024 px de large | transparent | Version couleur et version compacte |
-| Effets | 128×128 à 512×512 | transparent | Spritesheets si animation |
+| Backgrounds de niveau | 1920×1080 ou 1280×720 | opaque | Illustration 70s non pixelisée |
+| Variantes de décor | même format que le background | opaque | Illustration 70s non pixelisée |
+| Sprites personnages | hauteur 96–160 px | transparent | Pixel art 16-bit |
+| Portraits personnages | 512×512 | transparent ou fond de carte séparé | Pixel art |
+| Objets de décor indépendants | 256–768 px selon taille | transparent | Illustration 70s non pixelisée |
+| Objets gameplay | 96×96 ou 128×128 | transparent | Selon usage, cohérents avec l'ensemble |
+| Icônes UI | 32×32 ou 48×48 | transparent | Graphisme rétro lisible |
+| Cartes de niveau | 512×640 | opaque | Illustration 70s non pixelisée |
+| Logo | 1024 px de large | transparent | Lettrage rétro 70s |
+| Effets | 128×128 à 512×512 | transparent | Selon effet |
 
-Exporter en PNG. Préserver la transparence. Ne pas pré-appliquer de mise à l'échelle floue.
+Exporter en PNG. Préserver la transparence des objets et sprites. Ne pas pré-appliquer de mise à l'échelle floue aux sprites pixel art.
 
 ## 7. Liste initiale des assets
-
-### Identité et interface
-- `ui/logo/escape-from-benzoni-logo.png` — logo principal.
-- `ui/panels/frame-panel.png` — cadre crème / brun réutilisable.
-- `ui/panels/dialogue-panel.png` — panneau de dialogue.
-- `ui/panels/choice-default.png` — choix non sélectionné.
-- `ui/panels/choice-selected.png` — choix sélectionné.
-- `ui/icons/heart.png`, `energy.png`, `inventory.png`, `morale.png`.
-- `ui/portraits/valentin-card.png`, `philippe-card.png`, `jacques-card.png`.
-
-### Personnages
-- Valentin : `idle`, `walk`, `run`, `hurt`, `exhausted`, portraits `neutral`, `afraid`, `determined`.
-- Philippe : `idle`, `walk`, `run`, `spotting`, portraits `neutral`, `alert`, `angry`.
-- Jacques Faure : `idle`, `throw`, `laugh`, portraits `neutral`, `smug`, `angry`.
 
 ### Décors
 - Terrain (-3) : `backgrounds/level-03-terrain.png`.
 - Vestiaires (-2) : `backgrounds/level-02-locker-room.png`.
 - Salles (-1) : `backgrounds/level-01-gym-rooms.png`.
 - Rez-de-chaussée : `backgrounds/level-00-ground-floor.png`.
-- Prévoir ensuite des variantes : alarme activée, porte ouverte, éclairage coupé, sortie accessible.
+- Variantes : alarme activée, porte ouverte, éclairage coupé, sortie accessible.
 
-### Objets et effets
-- Objets : ballon, clé, badge, plan, téléphone, trousse de secours, objet de diversion.
-- Effets : poussière, sueur, impact, alerte, flash, transition de niveau.
-- Audio : pas, course, porte métallique, casier, ballon, alarme, ambiance de ventilation.
+### Objets de décor indépendants
+- Casiers ouverts / fermés, bancs, portes, fenêtres, douches, lavabos.
+- Machines de musculation, haltères, paniers, ballons, chariots.
+- Panneaux de niveau, affiches sportives, extincteur, distributeur, trophées.
+- Tous les objets de décor suivent le rendu illustré 70s, pas le pixel art.
+
+### Personnages
+- Valentin : `idle`, `walk`, `run`, `hurt`, `exhausted`, portraits `neutral`, `afraid`, `determined`.
+- Philippe : `idle`, `walk`, `run`, `spotting`, portraits `neutral`, `alert`, `angry`.
+- Jacques Faure : `idle`, `throw`, `laugh`, portraits `neutral`, `smug`, `angry`.
+
+### Identité et interface
+- Logo principal, panneaux, boutons, icônes de vie, énergie, objets et moral.
+- Cartes de niveau illustrées dans la direction 70s.
+- Les textes de dialogue et libellés restent gérés par le code.
 
 ## 8. Règles de génération d'images
 
-Pour chaque génération :
-1. Réutiliser la fiche de personnage ou la référence de décor correspondante.
-2. Décrire le cadrage, l'angle de caméra, la pose, l'éclairage et le fond.
-3. Demander un seul asset par image lorsque l'asset doit être découpé ou animé.
-4. Demander explicitement un fond transparent pour les sprites et objets.
-5. Éviter le texte généré dans les images ; le texte de l'interface sera rendu en HTML/CSS.
-6. Ne pas demander une planche de sprites si les frames doivent être exportées individuellement, sauf si une grille régulière est explicitement spécifiée.
-7. Vérifier la lisibilité à la taille réelle d'affichage avant d'accepter l'asset.
+1. Toujours préciser le médium : « pixel art 16-bit » uniquement pour les personnages ; « illustration rétro années 1970, non pixelisée » pour les décors.
+2. Réutiliser la palette et les références validées.
+3. Décrire le cadrage, l'angle de caméra, les matières, l'éclairage et la composition.
+4. Générer les backgrounds sans personnage, interface, texte ni watermark.
+5. Générer les objets de décor séparément sur fond transparent lorsqu'ils doivent être réutilisés.
+6. Pour les sprites, demander explicitement un fond transparent et une échelle constante.
+7. Ne pas demander une planche de sprites si les frames doivent être exportées individuellement, sauf si une grille régulière est explicitement spécifiée.
+8. Vérifier la lisibilité à la taille réelle d'affichage avant d'accepter l'asset.
 
 ## 9. Contrôle qualité
 
-Un asset est accepté si :
+Un décor est accepté si :
+- il est clairement non pixelisé et évoque une illustration rétro des années 70 ;
+- il respecte la palette sans être recouvert d'un filtre orange uniforme ;
+- les matériaux et l'architecture sont crédibles pour un gymnase municipal ;
+- il ne contient ni personnage ni interface incrustés ;
+- sa composition laisse de l'espace lisible pour les personnages pixel art ;
+- il ne contient aucun texte parasite, signature ou watermark.
+
+Un personnage est accepté si :
 - sa silhouette est identifiable à sa taille finale ;
-- il respecte la palette et le contraste de la bible ;
-- il conserve la cohérence du personnage ou du lieu ;
+- il respecte le pixel art 16-bit ;
+- il conserve la cohérence du personnage ;
 - il possède le bon cadrage et la bonne transparence ;
-- il ne contient aucun texte parasite, signature ou watermark ;
 - son nom de fichier et son emplacement suivent les conventions du dépôt.
 
 ## 10. À ne pas faire
 
-- Ne pas générer une capture d'écran complète de l'interface comme unique asset : chaque élément doit rester réutilisable.
+- Ne jamais appliquer le pixel art aux décors.
+- Ne pas rendre les personnages photoréalistes ou peints comme les environnements.
+- Ne pas générer une capture d'écran complète de l'interface comme unique asset.
 - Ne pas changer de style entre les quatre niveaux.
-- Ne pas multiplier les détails fins qui disparaissent en taille réelle.
 - Ne pas intégrer les jauges, les dialogues et les boutons dans les backgrounds.
-- Ne pas utiliser d'assets photographiques réalistes au milieu du pixel art.
+- Ne pas utiliser d'assets photographiques réalistes au milieu des illustrations rétro.
