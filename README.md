@@ -15,3 +15,7 @@ Ouvrir `index.html` dans un navigateur moderne. Aucun build ni dépendance n'est
 - Plusieurs fins selon les objets et les décisions.
 
 La durée cible de 5 à 10 minutes est une hypothèse de conception à valider par des tests. Les scènes, coûts et distances restent à équilibrer. Les personnages sont des caricatures fictionnelles.
+
+## Prototype procédural
+
+Ouvrir [`prototype-procedural.html`](./prototype-procedural.html) pour tester la boucle d'événements procéduraux : tirage contextuel, choix, conséquences et GameState visible en JSON. Le prototype réutilise les décors et portraits présents dans `assets/` et fonctionne sans build ni dépendance.
