@@ -69,10 +69,6 @@ function caught(reason){
 }
 function escapeDamage(){return Math.max(2,Math.ceil(5-state.nerve*.35-state.stamina*.25-(has("Baskets")?1:0)))}
 function restart(){state=fresh();
-const music=$("bgMusic"),musicButton=$("musicToggle");let musicEnabled=true,musicStarted=false;music.volume=0.28;
-async function startMusic(){if(!musicEnabled||musicStarted)return;try{await music.play();musicStarted=true;musicButton.textContent="♫ Bande-son activée";}catch(e){musicButton.textContent="♫ Réessayer la bande-son";}}
-function toggleMusic(){musicEnabled=!musicEnabled;if(musicEnabled){musicButton.textContent="♫ Activation…";musicStarted=false;startMusic()}else{music.pause();musicStarted=false;musicButton.textContent="♫ Bande-son coupée"}}
-musicButton.addEventListener("click",toggleMusic);document.addEventListener("click",startMusic,{once:true});document.addEventListener("keydown",startMusic,{once:true});
 update();render();log("Nouvelle partie • Philippe est à 120 mètres.")}
 function nextFloor(f){state.floor=f;state.stage=0;update();render()}
 function finish(title,story,ending){state.actor="valentin";state.ended=true;scene(title,story,ending,[{label:"Rejouer",action:restart}]);$('figure').textContent="LIBRE";log("FIN • "+ending+" • "+state.steps+" pas • "+Math.round(state.minutes)+" min estimées.");}
@@ -149,5 +145,9 @@ function render(){
   {label:"Passer par le parking (3 pas)",action:()=>{if(!spend(3,"Tu as cherché la sortie du parking"))return;if(has("Plan d’évacuation")||state.flags.alarm)finish("SORTIE DE SECOURS","Tu trouves le passage latéral et disparais dans les rues de Saint-Mandé.","FIN : DISPARITION");else caught("le parking est fermé par une grille")}}
  ]);
 }
+const music=$("bgMusic"),musicButton=$("musicToggle");let musicEnabled=true,musicStarted=false;music.volume=0.28;
+async function startMusic(){if(!musicEnabled||musicStarted)return;try{await music.play();musicStarted=true;musicButton.textContent="♫ Bande-son activée";}catch(e){musicButton.textContent="♫ Réessayer la bande-son";}}
+function toggleMusic(){musicEnabled=!musicEnabled;if(musicEnabled){musicButton.textContent="♫ Activation…";musicStarted=false;startMusic()}else{music.pause();musicStarted=false;musicButton.textContent="♫ Bande-son coupée"}}
+musicButton.addEventListener("click",toggleMusic);document.addEventListener("click",startMusic,{once:true});document.addEventListener("keydown",startMusic,{once:true});
 update();render();
 </script></body></html>
