@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Escape from Benzoni : le terrain</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23271411'/%3E%3Ccircle cx='8' cy='8' r='5' fill='%23D95A24'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="src/interface/style.css">
+  <script type="importmap">
+    { "imports": {
+      "three": "./vendor/three/build/three.module.js"
+    } }
+  </script>
+</head>
+<body>
+  <div id="jeu"></div>
+  <div id="interface"></div>
+  <noscript>Ce jeu a besoin de JavaScript.</noscript>
+  <script type="module">
+    // Sans WebGL ou sans serveur, mieux vaut une phrase qu'un écran noir.
+    import('./src/main.js').catch((erreur) => {
+      console.error(erreur);
+      document.getElementById('interface').innerHTML =
+        '<p class="panne">Le jeu ne peut pas démarrer dans ce navigateur. Il lui faut WebGL et un serveur web.</p>';
+    });
+  </script>
+</body>
+</html>

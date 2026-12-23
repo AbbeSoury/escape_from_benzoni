@@ -1,0 +1,130 @@
+// Écrans pleins : accueil, pause, game over, bilan. Un seul visible à la fois.
+import { CARACS, EVENEMENTS, TEXTES as T } from '../noyau/dialogues-donnees.js';
+import { el, duree, typo } from './dom.js';
+
+export function creerEcrans(contexte) {
+  const { bus, options, conteneurInterface: racine } = contexte;
+  const ecrans = {};
+
+  function bouton(texte, action, classe = '') {
+    const b = el('button', `bouton ${classe}`, texte);
+    b.type = 'button';
+    b.addEventListener('click', action);
+    return b;
+  }
+
+  // ------------------------------------------------ options, partagées par l'accueil et la pause
+  function curseur(cle, libelle, min, max, pas) {
+    const entree = el('input');
+    Object.assign(entree, { type: 'range', min, max, step: pas, value: options.valeurs[cle], name: cle });
+    entree.addEventListener('input', () => options.definir(cle, entree.valueAsNumber));
+    return el('label', '', el('span', '', libelle), entree);
+  }
+  const caseReduire = el('input');
+  Object.assign(caseReduire, { type: 'checkbox', checked: options.valeurs.reduireEffets, name: 'reduireEffets' });
+  caseReduire.addEventListener('change', () => options.definir('reduireEffets', caseReduire.checked));
+  const panneauOptions = el('div', 'options',
+    curseur('volume', T.options.volume, 0, 1, 0.05),
+    curseur('sensibilite', T.options.sensibilite, 0.2, 3, 0.1),
+    el('label', 'case', caseReduire, el('span', '', T.options.reduireEffets)));
+
+  function boutonOptions(emplacement) {
+    const b = bouton(T.boutons.options, () => {
+      panneauOptions.hidden = !panneauOptions.hidden;
+      b.setAttribute('aria-expanded', String(!panneauOptions.hidden));
+      if (panneauOptions.parentElement !== emplacement) emplacement.append(panneauOptions);
+    }, 'discret');
+    b.setAttribute('aria-expanded', 'false');
+    return b;
+  }
+
+  const commandes = () => el('dl', 'commandes',
+    ...T.commandes.map(([action, touche]) => el('div', '', el('dt', '', action), el('dd', '', touche))));
+
+  function ecran(nom, ...enfants) {
+    const e = el('section', `ecran ${nom}`, ...enfants);
+    e.hidden = true;
+    ecrans[nom] = e;
+    return e;
+  }
+
+  // ------------------------------------------------ accueil
+  const portrait = el('img');
+  portrait.alt = 'Valentin';
+  portrait.src = new URL('../../../assets/characters/valentin/portraits/valentin_portrait.png', import.meta.url).href;
+  const optionsAccueil = el('div');
+  ecran('accueil',
+    el('div', 'affiche',
+      el('header', '', el('h1', '', T.accueil.titre), el('p', 'niveau', T.accueil.sousTitre)),
+      commandes(),
+      el('div', 'boutons', bouton(T.boutons.entrer, () => contexte.commencer(), 'principal'), boutonOptions(optionsAccueil)),
+      optionsAccueil,
+      el('p', 'mention', T.accueil.mention)),
+    el('div', 'fiche',
+      el('header', '', el('span', '', T.fiche.entete), el('h2', '', T.fiche.titre)),
+      el('div', 'photo', portrait),
+      el('dl', '', ...T.fiche.lignes.map(([cle, valeur]) => el('div', cle === T.fiche.auStylo ? 'stylo' : '',
+        el('dt', '', cle), el('dd', '', valeur))))));
+
+  // ------------------------------------------------ pause et fins
+  const optionsPause = el('div');
+  ecran('pause', el('div', 'carton',
+    el('h2', '', T.pause.titre), el('p', '', T.pause.texte),
+    el('div', 'boutons', bouton(T.boutons.reprendre, () => contexte.reprendre(), 'principal'), boutonOptions(optionsPause),
+      bouton(T.boutons.recommencer, () => contexte.commencer()), bouton(T.boutons.accueil, () => contexte.allerAccueil())),
+    optionsPause, commandes()));
+
+  const cause = el('p', 'cause');
+  ecran('gameover', el('div', 'carton',
+    el('h2', '', T.gameover.titre), el('p', '', typo(T.gameover.texte)), cause,
+    el('div', 'boutons', bouton(T.boutons.recommencer, () => contexte.commencer(), 'principal'),
+      bouton(T.boutons.accueil, () => contexte.allerAccueil()))));
+
+  const bilan = el('dl', 'bilan');
+  ecran('victoire', el('div', 'carton large',
+    el('h2', '', T.bilan.titre), bilan, el('p', 'suite', T.bilan.suite),
+    el('div', 'boutons', bouton(T.boutons.recommencer, () => contexte.commencer(), 'principal'),
+      bouton(T.boutons.accueil, () => contexte.allerAccueil()))));
+
+  function rubrique(nom, ...contenu) {
+    return el('div', '', el('dt', '', nom), el('dd', '', ...contenu));
+  }
+  function remplirBilan({ stats, objets, temps, evenements, graine }) {
+    const liste = (lignes) => el('ul', '', ...(lignes.length ? lignes : ['Aucun']).map((t) => el('li', '', t)));
+    bilan.replaceChildren(
+      rubrique(T.bilan.stats, liste(Object.keys(CARACS).map((id) => `${CARACS[id].nom} : ${stats[id]}`))),
+      rubrique(T.bilan.evenements, liste(evenements.map((e) =>
+        `${EVENEMENTS[e.id].titre} : ${e.choix === null ? 'sans réponse' : e.succes ? 'réussi' : 'raté'}`))),
+      rubrique(T.bilan.objets, liste(objets.map((id) => T.objets[id]))),
+      rubrique(T.bilan.temps, duree(temps)),
+      rubrique(T.bilan.graine, String(graine)));
+  }
+
+  function montrer(nom) {
+    for (const id in ecrans) ecrans[id].hidden = id !== nom;
+    panneauOptions.hidden = true;
+    for (const b of racine.querySelectorAll('[aria-expanded]')) b.setAttribute('aria-expanded', 'false');
+    racine.classList.toggle('ecran-ouvert', !!nom);
+    if (nom) ecrans[nom].querySelector('.principal').focus({ preventScroll: true });
+  }
+
+  const appliquerEffets = () => racine.classList.toggle('sobre', options.valeurs.reduireEffets);
+
+  return {
+    montrer,
+    init() {
+      racine.append(...Object.values(ecrans));
+      appliquerEffets();
+      bus.on('options:change', appliquerEffets);
+      bus.on('partie:debut', () => montrer(null));
+      bus.on('partie:pause', ({ active }) => montrer(active ? 'pause' : null));
+      bus.on('partie:gameover', ({ cause: c }) => {
+        const { causes } = T.gameover;
+        cause.textContent = Object.hasOwn(causes, c) ? causes[c] : causes.autre;
+        montrer('gameover');
+      });
+      bus.on('partie:victoire', (contenu) => { remplirBilan(contenu); montrer('victoire'); });
+    },
+    update() {},
+  };
+}

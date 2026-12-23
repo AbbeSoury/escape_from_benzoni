@@ -56,6 +56,16 @@ Légende : [ ] à produire · [x] présent et validé · [~] en cours
 | [ ] | `ui/portraits/jacques-smug.png` | Portrait satisfait |
 | [ ] | `ui/portraits/jacques-angry.png` | Portrait en colère |
 
+### Atlas des personnages pour le jeu 3D
+| État | Chemin | Description |
+|---|---|---|
+| [~] | `characters/atlas-3d/philippe_atlas.png` | Dérivé des sprites et animations de Philippe : détourage réparé, short rouge brique, maillot crème, contour net. Pas alternés de face et de dos ajoutés |
+| [~] | `characters/atlas-3d/jacques_atlas.png` | Idem pour Jacques |
+| [~] | `characters/atlas-3d/generer_atlas.py` | Script qui fabrique les deux atlas (Python, Pillow, NumPy). Les originaux ne sont pas modifiés |
+
+Origine : images existantes du projet, retouchées par script. Aucune source tierce. À valider par Jules.
+Les textures du décor 3D du terrain (-3) sont dessinées par code dans `jeu3d/src/monde/materiaux.js` : aucun fichier image.
+
 ## 3. Décors
 
 | État | Chemin cible | Niveau / contenu |
