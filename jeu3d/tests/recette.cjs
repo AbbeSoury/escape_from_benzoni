@@ -562,7 +562,8 @@ const CRITERES = {
       if (cause === 'onglet') await p.ev(() => { delete document.hidden; document.dispatchEvent(new Event('visibilitychange')); });
       await attendre(900);
       await p.clic('Reprendre');
-      await attendre(1800);
+      // On attend l'état, pas une durée : une machine lente avance moins vite que l'horloge.
+      await p.page.waitForFunction((r) => __jeu.etat.phase === 'jeu' && __jeu.dialogues.courant?.restant < r - 0.5 && document.pointerLockElement && __jeu.mesures().contexteAudio === 'running', b.restant, { timeout: 20000 }).catch(() => {});
       const c = await etat(p);
       verifier(c.phase === 'jeu' && c.restant < b.restant - 0.5, `${cause} : pas de reprise (${JSON.stringify(c)})`);
       verifier(await p.ev(() => !!document.pointerLockElement && __jeu.mesures().contexteAudio === 'running'), `${cause} : verrou ou son non repris`);
@@ -722,7 +723,7 @@ const CRITERES = {
       await p.geler(false);
       await attendre(700);
       if (touche) await p.page.keyboard.down(touche);
-      try { await p.page.waitForFunction((l) => l.every((v) => __voix.has(v)), attendus, { timeout: 15000 }); } catch { throw new Error(`${nom} : entendu ${await p.ev(() => [...__voix].join(', '))}, attendu ${attendus.join(', ')}`); }
+      try { await p.page.waitForFunction((l) => l.every((v) => __voix.has(v)), attendus, { timeout: 40000, polling: 50 }); } catch { throw new Error(`${nom} : entendu ${await p.ev(() => [...__voix].join(', '))}, attendu ${attendus.join(', ')}`); }
       if (touche) await p.page.keyboard.up(touche);
       await p.geler();
     };
