@@ -1,6 +1,11 @@
-// Équilibrage (A4 et A5 du brief terrain-3). Mètres, secondes, degrés sauf mention.
+// Équilibrage (terrain-3 A4 et A5, v1-commun C2, C4, C7 et C8). Mètres, secondes, degrés sauf mention.
 export const REGLAGES = {
   dtMax: 0.1, // s, borne d'une image pour ne rien traverser après un gel
+
+  objetsPersistants: ['sifflet', 'gourde', 'baskets', 'badge'], // gardés d'un niveau à l'autre
+  // Par niveau : arrivée de Philippe (s) et vitesse de poursuite (m/s).
+  niveaux: { '-3': { arrivee: 40, poursuite: 3.4 }, '-2': { arrivee: 30, poursuite: 3.5 }, '-1': { arrivee: 25, poursuite: 3.6 } },
+  interlude: { duree: 6, passable: 1.5, imagesNoires: 3 }, // s, s, images affichées avant le chargement
 
   joueur: {
     marche: 2.4, sprint: 4.6, sprintBaskets: 5.0, accroupi: 1.2, // m/s
@@ -20,7 +25,7 @@ export const REGLAGES = {
     balancement: 0.022, // m, absent avec « Réduire les effets »
   },
 
-  chance: { min: 5, max: 95, parPoint: 5, parChance: 2, parUsage: 15, statMin: 1, statMax: 10 },
+  chance: { min: 5, max: 95, parPoint: 5, parChance: 2, parUsage: 15, statMin: 1, statMax: 10, stressHaut: 70, parStress: 5 },
 
   dialogue: {
     dureeFace: 10, dureeEvenement: 15, dureeResultat: 2, // s réelles
@@ -33,22 +38,61 @@ export const REGLAGES = {
 
   objets: {
     siffletPortee: 12, siffletBruit: 20, siffletVitesse: 12, siffletHauteur: 1.5, // m, m, m/s, m
-    disjoncteurBruit: 18, porteBruit: 16,
-    porteMoteur: 18, // s, ouverture par le courant
-    manivelleDuree: 14, manivelleParForce: 0.7, manivelleBruit: 6, // s, s par point au-dessus de 5, m
     rayon: 1.8, angle: 35, margeBoite: 0.1,
     distanceCollee: 0.8, // m, en deçà seul le cap compte pour viser
-    vuePorte: 9, angleVuePorte: 35, // pour l'objectif 2
+    vue: 9, angleVue: 35, delaiVue: 0.25, // « vu:id » des objectifs
+    tenirMin: 0.4, tenirMax: 1.4, // bornes de la durée d'une action, en part de la durée de base
+    delaiForcer: 0.3, // s d'appui avant de forcer un code au lieu de le composer
+    dureeMouvement: 1, // s, si le mobile n'en donne pas
+    lignes: 3, // lignes d'objectif au plus
+  },
+
+  lampe: {
+    portee: 14, proche: 5, // m, distances de Philippe entre lesquelles elle vacille
+    creuxLoin: 1, creuxProche: 3, // creux par s
+    creux: 0.35, dureeCreux: 0.08, // intensité, s
+    reduite: 0.55, // intensité à 5 m avec « Réduire les effets »
+    tremble: 90, // stress
+  },
+
+  lumiere: { bord: 1, seuil: 0.5, demiJet: 1.5, porteeJet: 4 }, // m, part, m, m
+
+  stress: {
+    max: 100, entree: 25, // valeur maximale gardée au changement de niveau
+    parSangFroid: 0.06, // hausses réduites par point au-dessus de 5
+    noirSansLampe: 1.2, noirLampe: 0.2, philippe: 2.5, poursuite: 5, eclaire: -3, cache: -2, // par s
+    distancePhilippe: 10, distanceCache: 6, // m
+    seuils: [30, 40, 70, 90], recul: 3, // le seuil se quitte un peu plus bas qu'il ne s'atteint
+    souffle: 70, souffleDelai: 2.5, souffleMin: 3, souffleMax: 7, // s, rayon en m
+  },
+
+  cache: {
+    entree: 0.6, sortie: 0.5, // s
+    demiAngle: 35, pitch: 0.35, avance: 0.1, // degrés, rad, m devant la porte pour l'œil
+    refus: 4, memoire: 1.5, ouverture: 1.2, fouille: 2.5, // m, s, s, s
+    rayonFouille: 7, probabilite: 0.5, visites: 3, // m autour du dernier lieu connu
+    base: 55, parSangFroid: 5, parChance: 2, parFouille: 10, parStress: 10, // points de %
+  },
+
+  incidents: {
+    premierMin: 30, premierMax: 45, delaiMin: 20, delaiAlea: 30, nouvelEssai: 5, // s
+    calmeDebut: 8, apresPoursuite: 12, alerte: 30, // s
+    parStress: 0.6, parAlerte: 40, tensionBasse: 35, tensionHaute: 65,
+    demiCone: 35, // degrés
+    fixe: 0.6, demiAngleFixe: 9, tropPres: 7, // silhouette : s, degrés, m
+    coups: 6, premierCoup: 12, // tuyau : nombre, m
+    dejaVu: 0.3, // poids restant d'un incident à chaque fois qu'il a été joué
   },
 
   philippe: {
-    arrivee: 40, retardLeurre: 20, delaiAlerte: 5, // s
-    ronde: 1.6, soupcon: 2.0, recherche: 2.4, poursuite: 3.4, charge: 3.9, // m/s
+    retardLeurre: 20, delaiAlerte: 5, // s ; arrivée et poursuite : voir `niveaux`
+    ronde: 1.6, soupcon: 2.0, recherche: 2.4, charge: 3.9, // m/s
     elan: 1, dureeCharge: 3,
     rotation: 7, // rad/s
     rayon: 0.35, yeux: 1.60,
-    cone: 110, vue: 12, vueCourant: 15,
-    vueAccroupi: 7, vueAccroupiSombre: 3,
+    cone: 110,
+    vue: { lampe: [18, 12], eclaire: [12, 7], noir: [6, 2.5], vapeurAccroupi: 2.5 }, // m, [debout, accroupi]
+    vueLampe: 12, // m : au-delà, c'est la lampe qui l'a trahi
     distanceProche: 5, tempsProche: 0.3, tempsLoin: 1.2, // s à vue avant poursuite
     tempsApercu: 0.1, // en deçà, une silhouette ne compte pas
     proximite: 1.2, contact: 0.9,
@@ -60,7 +104,11 @@ export const REGLAGES = {
     delaiAvantFace: 0.25, faceImmediat: 2.5, // s à vue avant le face à face, sauf en deçà de cette distance
     distraction: 6,
     souffleApresEchec: 0.6,
-    repliques: 8, repliqueRonde: 25,
+    repliques: 12, repliqueRonde: 25,
+    siffloteMin: 6, siffloteMax: 10, silenceMin: 1.5, silenceMax: 4, avantEcoute: 0.3, // s : 60 % du temps
+    ecouteEntre: [12, 25], ecouteDuree: [2.5, 4], ecouteGain: 1.5, // s, s, portée des bruits
+    interrupteurRayon: 0.6, interrupteurJoueur: 20, interrupteurDuree: 25, interrupteurDelai: 75, // m, m, s, s
+    garde: 4, balayageGarde: 1.05, // m autour du poste, rad de part et d'autre
     annonceDebut: 2, annonceProgramme: 20,
     bloqueDuree: 1.5, bloqueDistance: 0.3,
     replan: 0.4, // s entre deux calculs de chemin

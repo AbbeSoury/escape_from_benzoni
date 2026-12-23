@@ -1,5 +1,5 @@
 // Écrans pleins : accueil, pause, game over, bilan. Un seul visible à la fois.
-import { CARACS, EVENEMENTS, TEXTES as T } from '../noyau/dialogues-donnees.js';
+import { CARACS, TEXTES as T, titreEvenement } from '../noyau/textes.js';
 import { el, duree, typo } from './dom.js';
 
 export function creerEcrans(contexte) {
@@ -71,30 +71,44 @@ export function creerEcrans(contexte) {
   ecran('pause', el('div', 'carton',
     el('h2', '', T.pause.titre), el('p', '', T.pause.texte),
     el('div', 'boutons', bouton(T.boutons.reprendre, () => contexte.reprendre(), 'principal'), boutonOptions(optionsPause),
-      bouton(T.boutons.recommencer, () => contexte.commencer()), bouton(T.boutons.accueil, () => contexte.allerAccueil())),
+      bouton(T.boutons.recommencer, () => contexte.recommencer()),
+      bouton(T.boutons.nouvelle, () => contexte.commencer()), bouton(T.boutons.accueil, () => contexte.allerAccueil())),
     optionsPause, commandes()));
 
   const cause = el('p', 'cause');
   ecran('gameover', el('div', 'carton',
     el('h2', '', T.gameover.titre), el('p', '', typo(T.gameover.texte)), cause,
-    el('div', 'boutons', bouton(T.boutons.recommencer, () => contexte.commencer(), 'principal'),
+    el('div', 'boutons', bouton(T.boutons.recommencer, () => contexte.recommencer(), 'principal'),
+      bouton(T.boutons.nouvelle, () => contexte.commencer()),
       bouton(T.boutons.accueil, () => contexte.allerAccueil()))));
+
+  // ------------------------------------------------ interlude : noir, sans bouton
+  const interTitre = el('h2'), interTexte = el('p'), interBilan = el('p', 'court');
+  ecran('interlude', el('div', 'noir', interTitre, interTexte, interBilan));
+
+  function bilanCourt({ titre, temps, avant, apres }) {
+    let mieux = '', max = 0;
+    for (const id in CARACS) if (apres[id] - avant[id] > max) { max = apres[id] - avant[id]; mieux = id; }
+    return T.bilanCourt.replace('{titre}', titre).replace('{temps}', duree(temps))
+      .replace('{stat}', mieux ? `${CARACS[mieux].nom} +${max}` : 'Tu es entier.');
+  }
 
   const bilan = el('dl', 'bilan');
   ecran('victoire', el('div', 'carton large',
     el('h2', '', T.bilan.titre), bilan, el('p', 'suite', T.bilan.suite),
-    el('div', 'boutons', bouton(T.boutons.recommencer, () => contexte.commencer(), 'principal'),
+    el('div', 'boutons', bouton(T.boutons.nouvelle, () => contexte.commencer(), 'principal'),
       bouton(T.boutons.accueil, () => contexte.allerAccueil()))));
 
   function rubrique(nom, ...contenu) {
     return el('div', '', el('dt', '', nom), el('dd', '', ...contenu));
   }
-  function remplirBilan({ stats, objets, temps, evenements, graine }) {
+  function remplirBilan({ stats, objets, temps, evenements, graine, niveaux }) {
     const liste = (lignes) => el('ul', '', ...(lignes.length ? lignes : ['Aucun']).map((t) => el('li', '', t)));
     bilan.replaceChildren(
+      rubrique(T.bilan.niveaux, liste(niveaux.map((n) => typo(`${n.titre} : ${T.solutions[n.solution] ?? n.solution}, ${duree(n.temps)}`)))),
       rubrique(T.bilan.stats, liste(Object.keys(CARACS).map((id) => `${CARACS[id].nom} : ${stats[id]}`))),
       rubrique(T.bilan.evenements, liste(evenements.map((e) =>
-        `${EVENEMENTS[e.id].titre} : ${e.choix === null ? 'sans réponse' : e.succes ? 'réussi' : 'raté'}`))),
+        `${titreEvenement(e.niveau, e.id)} : ${e.choix === null ? 'sans réponse' : e.succes ? 'réussi' : 'raté'}`))),
       rubrique(T.bilan.objets, liste(objets.map((id) => T.objets[id]))),
       rubrique(T.bilan.temps, duree(temps)),
       rubrique(T.bilan.graine, String(graine)));
@@ -105,13 +119,20 @@ export function creerEcrans(contexte) {
     panneauOptions.hidden = true;
     for (const b of racine.querySelectorAll('[aria-expanded]')) b.setAttribute('aria-expanded', 'false');
     racine.classList.toggle('ecran-ouvert', !!nom);
-    if (nom) ecrans[nom].querySelector('.principal').focus({ preventScroll: true });
+    if (nom) ecrans[nom].querySelector('.principal')?.focus({ preventScroll: true });
   }
 
   const appliquerEffets = () => racine.classList.toggle('sobre', options.valeurs.reduireEffets);
 
   return {
     montrer,
+    montrerInterlude(niveau, court) {
+      const { titre, texte } = T.interludes[niveau];
+      interTitre.textContent = titre;
+      interTexte.textContent = typo(texte);
+      interBilan.textContent = typo(bilanCourt(court));
+      montrer('interlude');
+    },
     init() {
       racine.append(...Object.values(ecrans));
       appliquerEffets();

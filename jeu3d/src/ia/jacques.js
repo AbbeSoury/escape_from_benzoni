@@ -1,14 +1,13 @@
 // Jacques Faure : il bloque, il rit, il lance. Il ne poursuit pas et ne fait pas perdre.
 import { REGLAGES } from '../noyau/constantes.js';
-import { REPLIQUES } from '../noyau/dialogues-donnees.js';
+import { repliques } from '../noyau/textes.js';
 
 const R = REGLAGES.jacques;
-const FUITES = { 'jacques-passage': ['T4', 'C0'], 'jacques-gradins': ['B2', 'B1'] };
 const BOUCLE = { boucle: true }, UNE_FOIS = { boucle: false };
 const ANIMATIONS = { attend: 'immobile', rit: 'rire', vise: 'lancer', part: 'marche' };
 
 export function creerJacques(contexte) {
-  const { bus, etat, donnees, rendu, collisions, navigation } = contexte;
+  const { bus, etat, rendu, collisions, navigation } = contexte;
   const position = { x: 0, y: 0, z: 0 };
   const chemin = [], tete = { x: 0, y: 1.4, z: 0 };
   const balle = { active: false, x: 0, y: 0, z: 0, dx: 0, dy: 0, dz: 0, parcouru: 0 };
@@ -20,19 +19,18 @@ export function creerJacques(contexte) {
     init() {
       perso = rendu.creerPersonnage('jacques');
       ballon = rendu.creerBallon();
-      bus.on('partie:preparer', reinitialiser);
-      // Après tous les `preparer` : le monde et les collisions sont déjà remis à zéro.
-      bus.on('partie:debut', () => {
-        const tire = etat.evenementsTires.find((id) => id in FUITES);
+      bus.on('niveau:charger', reinitialiser);
+      // Une fois tout reconstruit : le monde et les collisions sont ceux du nouveau niveau.
+      bus.on('niveau:pret', () => {
+        const tire = etat.evenementsTires.find((id) => contexte.donnees.jacques[id]);
         if (tire) jacques.installer(tire);
       });
       bus.on('dialogue:ferme', ({ id }) => { if (id === lieu) partir(); });
-      reinitialiser();
     },
     installer(id) {
       if (lieu === id && jacques.etat !== 'absent') return;
       if (lieu) collisions.definirObstacle(lieu, 'absent');
-      const { position: p, yaw } = donnees.apparitions[id];
+      const { position: p, yaw } = contexte.donnees.jacques[id];
       lieu = id; yawFixe = yaw;
       position.x = p[0]; position.z = p[1];
       jacques.yaw = yaw ?? capJoueur();
@@ -75,7 +73,7 @@ export function creerJacques(contexte) {
 
   function sEloigner() {
     chemin.length = 0;
-    for (const id of FUITES[lieu]) {
+    for (const id of contexte.donnees.jacques[lieu].fuite) {
       const depart = chemin.length ? chemin[chemin.length - 1] : position;
       const troncon = navigation.chemin(depart, navigation.point(id));
       if (troncon) chemin.push(...troncon);
@@ -118,7 +116,7 @@ export function creerJacques(contexte) {
     prochainRire = etat.temps + R.rire;
     minuteur = R.dureeRire;
     changer('rit');
-    const texte = REPLIQUES['jacques-rire'][0], p = copie(1.5);
+    const texte = repliques(contexte, 'jacques-rire')[0], p = copie(1.5);
     bus.emit('replique', { qui: 'jacques', id: 'jacques-rire', texte, position: p });
     bus.emit('sous-titre', { texte, qui: 'jacques', position: p, duree: 2 });
   }
@@ -173,7 +171,7 @@ export function creerJacques(contexte) {
       balle.y = Math.max(0.12, balle.y + balle.dy * pas);
       balle.parcouru += pas;
       const j = contexte.joueur.position;
-      if (Math.hypot(j.x - balle.x, j.z - balle.z) < R.rayonBallon) return finirBalle(true);
+      if (!etat.cache && Math.hypot(j.x - balle.x, j.z - balle.z) < R.rayonBallon) return finirBalle(true);
       if (balle.parcouru >= R.porteeBallon || !collisions.cercleLibre(balle.x, balle.z, 0.1)) return finirBalle(false);
     }
     ballon.definirPosition(balle.x, balle.y, balle.z);

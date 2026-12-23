@@ -1,10 +1,10 @@
 // Valentin : déplacement, souffle, pas et caméra.
 import { REGLAGES } from '../noyau/constantes.js';
 
-const R = REGLAGES.joueur;
+const R = REGLAGES.joueur, C = REGLAGES.cache;
 
 export function creerJoueur(contexte) {
-  const { bus, etat, donnees, options, camera, collisions, entrees } = contexte;
+  const { bus, etat, options, camera, collisions, entrees } = contexte;
   const position = { x: 0, y: R.yeuxDebout, z: 0 };
   let vx = 0, vz = 0; // m/s
   let sansSprint = 0, lenteur = 0, distancePas = 0, phasePas = 0;
@@ -25,17 +25,16 @@ export function creerJoueur(contexte) {
     changerSouffle(fraction) { definirSouffle(joueur.souffle + fraction); },
     garantirSouffle(minimum) { if (joueur.souffle < minimum) definirSouffle(minimum); },
     init() {
-      bus.on('partie:preparer', reinitialiser);
+      bus.on('niveau:charger', reinitialiser);
       entrees.sur('accroupi', () => {
-        if (etat.phase === 'jeu' && !contexte.dialogues.courant) joueur.accroupi = !joueur.accroupi;
+        if (etat.phase === 'jeu' && !immobile()) joueur.accroupi = !joueur.accroupi;
       });
-      reinitialiser();
     },
     update,
   };
 
   function reinitialiser() {
-    const depart = donnees.apparitions.valentin;
+    const depart = contexte.donnees.apparitions.valentin;
     joueur.pitch = 0; joueur.accroupi = false; joueur.allure = 'arret'; joueur.souffle = 1;
     position.y = R.yeuxDebout;
     sansSprint = lenteur = distancePas = phasePas = 0;
@@ -43,6 +42,9 @@ export function creerJoueur(contexte) {
     entrees.relacher();
     joueur.teleporter(depart.position[0], depart.position[1], depart.yaw);
   }
+
+  // Dialogue, code, lecture, cachette : il tourne la tête mais ne marche pas.
+  const immobile = () => !!contexte.dialogues.courant || !!contexte.objectifs.saisie || !!etat.cache;
 
   function definirSouffle(valeur) {
     joueur.souffle = Math.min(1, Math.max(0, valeur));
@@ -58,8 +60,7 @@ export function creerJoueur(contexte) {
 
   function update(dt) {
     regarder();
-    // Pendant un dialogue, il tourne la tête mais ne marche pas.
-    const libre = !contexte.dialogues.courant;
+    const libre = !immobile();
     const av = libre ? (entrees.avant ? 1 : 0) - (entrees.arriere ? 1 : 0) : 0;
     const cote = libre ? (entrees.droite ? 1 : 0) - (entrees.gauche ? 1 : 0) : 0;
     const bouge = av !== 0 || cote !== 0;
@@ -118,7 +119,14 @@ export function creerJoueur(contexte) {
     if (joueur.yaw > Math.PI) joueur.yaw -= 2 * Math.PI;
     else if (joueur.yaw < -Math.PI) joueur.yaw += 2 * Math.PI;
     if (contexte.dialogues.courant) return; // le mouvement vertical choisit une ligne
-    joueur.pitch = Math.min(R.pitchMax, Math.max(-R.pitchMax, joueur.pitch - entrees.prendreY() * facteur));
+    let pitchMax = R.pitchMax;
+    if (etat.cache) { // par la fente, le regard est étroit
+      const { yaw } = contexte.cache.def, max = C.demiAngle * Math.PI / 180;
+      const ecart = Math.atan2(Math.sin(joueur.yaw - yaw), Math.cos(joueur.yaw - yaw));
+      if (etat.cache.phase !== 'entre' && Math.abs(ecart) > max) joueur.yaw = yaw + Math.sign(ecart) * max;
+      pitchMax = C.pitch;
+    }
+    joueur.pitch = Math.min(pitchMax, Math.max(-pitchMax, joueur.pitch - entrees.prendreY() * facteur));
   }
 
   function cadrer(dt) {
@@ -127,7 +135,8 @@ export function creerJoueur(contexte) {
     position.y += Math.max(-pas, Math.min(pas, yeux - position.y));
     const amplitude = options.valeurs.reduireEffets || joueur.allure === 'arret' ? 0
       : R.balancement * (joueur.allure === 'sprint' ? 1.6 : 1);
-    camera.position.set(position.x, position.y + Math.abs(Math.sin(phasePas * Math.PI)) * amplitude, position.z);
+    const oeil = etat.cache ? contexte.cache.oeil : position;
+    camera.position.set(oeil.x, position.y + Math.abs(Math.sin(phasePas * Math.PI)) * amplitude, oeil.z);
     camera.rotation.set(joueur.pitch, joueur.yaw, 0, 'YXZ');
   }
 

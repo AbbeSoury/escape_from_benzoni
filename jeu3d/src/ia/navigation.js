@@ -1,21 +1,27 @@
 // Chemins sur le graphe de points de passage fourni par le monde (A3).
 export function creerNavigation(contexte) {
-  const { donnees, collisions } = contexte;
-  const noms = Object.keys(donnees.points);
-  const n = noms.length;
-  const indexDe = {};
-  const points = noms.map((id, i) => { indexDe[id] = i; return { id, x: donnees.points[id][0], z: donnees.points[id][1] }; });
-  const voisins = points.map(() => []);
-  for (const [a, b] of donnees.liens) {
-    const i = indexDe[a], j = indexDe[b];
-    const cout = Math.hypot(points[i].x - points[j].x, points[i].z - points[j].z);
-    voisins[i].push({ j, cout }); voisins[j].push({ j: i, cout });
-  }
-
+  const { bus, collisions } = contexte;
   // Un peu moins que Philippe (0,35 m) : sa position le long d'un mur reste valable.
   const RAYON = 0.34;
-  const cout = new Float64Array(n), fin = new Float64Array(n);
-  const avant = new Int16Array(n), clos = new Uint8Array(n);
+  let noms = [], points = [], voisins = [], n = 0, indexDe = {};
+  let cout, fin, avant, clos; // tableaux de travail
+
+  function construire() {
+    const { donnees } = contexte;
+    noms = Object.keys(donnees.points);
+    n = noms.length;
+    indexDe = {};
+    points = noms.map((id, i) => { indexDe[id] = i; return { id, x: donnees.points[id][0], z: donnees.points[id][1] }; });
+    voisins = points.map(() => []);
+    for (const [a, b] of donnees.liens) {
+      const i = indexDe[a], j = indexDe[b];
+      const longueur = Math.hypot(points[i].x - points[j].x, points[i].z - points[j].z);
+      voisins[i].push({ j, cout: longueur }); voisins[j].push({ j: i, cout: longueur });
+    }
+    cout = new Float64Array(n); fin = new Float64Array(n);
+    avant = new Int16Array(n); clos = new Uint8Array(n);
+  }
+
   const d = { x: 0, z: 0 }, a = { x: 0, z: 0 };
 
   // Distance de (x, z) à chaque point relié en ligne droite, ou Infinity.
@@ -77,7 +83,8 @@ export function creerNavigation(contexte) {
   }
 
   return {
-    points, chemin, pointProche,
+    get points() { return points; },
+    chemin, pointProche,
     point(id) { return points[indexDe[id]]; },
     // Voisins ouverts d'un point, ajoutés à `sortie`.
     voisinsDe(point, sortie) {
@@ -86,7 +93,7 @@ export function creerNavigation(contexte) {
       }
       return sortie;
     },
-    init() {},
+    init() { bus.on('niveau:charger', construire); },
     update() {},
   };
 }

@@ -18,7 +18,17 @@ Décisions du 23 décembre 2026 :
 - **Caractéristiques** : les choix en font gagner, et elles changent les chances de réussite des événements suivants. Ces chances sont affichées (« Se battre : 40 % »).
 - **Game over** : si Philippe attrape Valentin, la partie est perdue. Aucune seconde chance.
 - **Durée** : 15 à 20 minutes pour une partie complète, avec des événements qui changent d'une partie à l'autre.
-- **Premier niveau à réaliser** : le terrain (-3). Brief : `docs/studio/briefs/terrain-3.md`.
+- **Premier niveau à réaliser** : le terrain (-3). Brief : `docs/studio/briefs/terrain-3.md`. Livré (V0).
+
+Retour de Jules sur la V0, mot pour mot : « Pas mal pour une V0. Par contre, l'univers est pas assez dark. Il faut vraiment que ça soit oppressant. C'est d'ailleurs un terrain de handball, et le joueur doit se sentir plus oppressé avec des événements aléatoires et on doit pouvoir passer du niveau de -3 en -2, à -1. En fait, vas-y, rajoute plus de contenu, quoi. » Il en découle :
+
+- **Ambiance** : sombre et vraiment oppressante. **Ce point prime sur `assets/ART_DIRECTION.md`** là où elle demande d'éviter un « décor trop sombre ». Le reste de la bible tient : palette, ombres brun rouge plutôt que noir pur, décors peints, personnages en pixel art.
+- **Terrain de handball**, et non de basket : tracés, buts et vocabulaire.
+- **Événements aléatoires** qui oppressent le joueur, en plus des événements à dialogue.
+- **Trois niveaux enchaînés** dans une partie : -3, -2, -1.
+- **Plus de contenu.**
+
+Briefs de la V1 : `v1-commun.md` (contrat), `v1-terrain.md`, `v1-vestiaires.md`, `v1-salles.md`, dans `docs/studio/briefs/`.
 
 ## Cadre de contenu
 
@@ -27,7 +37,9 @@ Il s'impose à tous les textes, images et sons.
 - Valentin est explicitement adulte, et le jeu le dit : sa fiche d'adhérent indique « Valentin, 27 ans ».
 - Aucun contenu ni sous-entendu sexuel. Aucune réplique ambiguë sur le corps. Ne pas reprendre les répliques du jeu 2D qui le seraient.
 - Philippe veut imposer à Valentin un entraînement sans fin. Sa menace est inquiétante et ridicule, jamais autre chose.
-- La tenue de sport des personnages doit rester lisible à l'écran.
+- La tenue de sport des personnages doit rester lisible à l'écran, dès que la lampe ou une veilleuse les éclaire.
+- Vestiaires et douches (-2) sont vides et désaffectés : personne n'y est dévêtu, ni montré ni suggéré, et aucune plaisanterie ne porte dessus.
+- La mise en scène de Philippe peut faire vraiment peur. L'humour reste dans les textes, plus sec, et se tait pendant une poursuite.
 - Aucun fait sur des personnes réelles.
 
 ## Ce que l'on reprend du jeu 2D
@@ -50,8 +62,14 @@ Elles permettent d'avancer. Ne jamais les présenter comme acquises.
 
 1. **Personnages** : les sprites pixel art existants, affichés en panneaux tournés vers la caméra (billboards) dans un décor 3D. Cela respecte le contraste voulu par `assets/ART_DIRECTION.md`.
 2. **Performance** : viser 60 images par seconde sur un ordinateur portable courant.
-3. **Durée du terrain** : 4 à 5 minutes. C'est une déduction de la durée totale, pas une demande de Jules.
+3. **Durée d'un niveau** : 4 à 6 minutes. C'est une déduction de la durée totale, pas une demande de Jules.
 4. **Caractéristiques du jeu 3D** : sang-froid, endurance, agilité et chance, reprises du jeu 2D, plus la force. Pas de points de vie, puisqu'un contact suffit à perdre.
+5. **Game over (V1)** : retour au début du niveau en cours, avec les caractéristiques et objets de l'entrée. « Nouvelle partie » repart du -3.
+6. **Lampe torche (V1)** : dès le départ, sans piles. Elle éclaire, mais Philippe la voit de loin ; elle faiblit quand il approche.
+7. **Stress (V1)** : jauge cachée. Elle trouble la vue et fait entendre le souffle, sans jamais faire perdre à elle seule.
+8. **Cachettes (V1)** : casiers et placards. Vu en entrant : perdu. Fouillé sans avoir été vu : un jet de sang-froid, et un échec ouvre un face à face, pas un game over.
+9. **Taille du terrain (V1)** : 40 × 20 m, dimensions réelles, dans une salle agrandie à 46 × 27 m.
+10. **Fin de la V1** : après le -1, bilan puis « La suite : rez-de-chaussée, à venir ». Deux solutions par niveau, dont une dans le noir complet au -1.
 
 ## Choix techniques
 
@@ -68,11 +86,13 @@ Ces dossiers sont créés au premier besoin.
 
 | Agent | Écrit dans |
 |---|---|
-| `direction-jeu` | `docs/studio/` |
+| `direction-jeu` | `docs/studio/` ; depuis la V1, les données pures : `jeu3d/src/monde/niveaux/` et `jeu3d/src/noyau/dialogues/` |
 | `gameplay-ia` | `jeu3d/index.html`, `jeu3d/src/main.js`, `jeu3d/src/noyau/`, `jeu3d/src/joueur/`, `jeu3d/src/ia/`, `jeu3d/src/interface/`, `jeu3d/vendor/` |
 | `decors-rendu` | `jeu3d/src/monde/`, `jeu3d/src/rendu/`, `assets/` hors `assets/audio/` |
 | `son-ambiance` | `jeu3d/src/audio/`, `assets/audio/` |
 | `tests-qualite` | `jeu3d/tests/` |
+
+Pour la V1, trois agents `decors-rendu` se partagent `jeu3d/src/monde/` : socle et -3, -2, -1. Le détail est en tête de `v1-commun.md`.
 
 ## Contrat entre modules
 
@@ -80,6 +100,8 @@ Ces dossiers sont créés au premier besoin.
 - Chaque système est créé par `creerX(contexte)` et expose `init()` et `update(dt, dtReel)`, en secondes. `dt` est le temps du jeu, ralenti pendant un dialogue ; `dtReel` ne l'est pas.
 - `jeu3d/src/rendu/` crée le renderer, la scène et la caméra.
 - Le monde fournit les collisions, les points de passage de l'IA et les positions d'apparition sous forme de données. L'IA ne lit jamais les maillages.
+- Le niveau change en cours de partie : `contexte.donnees` se relit à `niveau:charger`, il ne se garde pas dans une variable.
+- Un niveau se décrit en données (objets, verrous, codes, moteurs, objectifs). Aucun code propre à un niveau dans `noyau/`.
 - Unités : 1 unité = 1 mètre, Y vers le haut.
 - Les événements d'une fonctionnalité (nom, contenu, émetteur) sont fixés dans son brief avant le code.
 - Avec `?debug=1`, le jeu expose `window.__jeu` (état, positions, téléportation, graine aléatoire) pour les tests.

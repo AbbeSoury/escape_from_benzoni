@@ -1,6 +1,7 @@
 // Personnages en pixel art : panneaux tournés vers la caméra, axe vertical seulement.
 // Atlas fabriqués par assets/characters/atlas-3d/generer_atlas.py (originaux intacts).
 import * as THREE from 'three';
+import { COUCHE_OMBRE, COUCHE_OMBRE_AJOUREE } from './lampe.js';
 
 // [x, y, largeur, hauteur, centre horizontal] dans l'atlas, en pixels.
 const CADRES = {
@@ -32,6 +33,7 @@ const FICHES = {
 };
 const TAILLE_ATLAS = [1024, 256];
 const RAD = Math.PI / 180;
+const MINIMUM = [0.009, 0.004, 0.0033]; // linéaire : environ 0,08 une fois affiché
 
 function textureOmbre() {
   const c = document.createElement('canvas');
@@ -48,22 +50,59 @@ function textureOmbre() {
   return t;
 }
 
-function textureBallon() {
+function textureBallon() { // ballon de handball : pentagones brique, hexagones crème
   const c = document.createElement('canvas');
   c.width = 256; c.height = 128;
   const g = c.getContext('2d');
-  const d = g.createLinearGradient(0, 0, 0, 128);
-  d.addColorStop(0, '#b8481f'); d.addColorStop(0.45, '#8c2f1a'); d.addColorStop(1, '#471811');
-  g.fillStyle = d; g.fillRect(0, 0, 256, 128);
-  g.strokeStyle = '#F3D7A0'; g.lineWidth = 5; // coutures crème : ne se confond pas avec la peau
-  for (let x = 0; x <= 256; x += 64) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 128); g.stroke(); }
-  g.beginPath(); g.moveTo(0, 60); g.bezierCurveTo(80, 44, 170, 78, 256, 60); g.stroke();
+  g.fillStyle = '#d9b27c'; g.fillRect(0, 0, 256, 128);
+  g.lineWidth = 4;
+  for (let j = 0; j < 4; j++) for (let i = -1; i < 7; i++) {
+    const x = i * 46 + (j % 2) * 23, y = 14 + j * 34;
+    g.fillStyle = (i + j) % 2 ? '#A83225' : '#e8c792'; g.strokeStyle = '#3a1710';
+    g.beginPath(); for (let k = 0; k < 5; k++) { const a = k * 1.2566 - 1.57; g.lineTo(x + Math.cos(a) * 17, y + Math.sin(a) * 17); } g.closePath(); g.fill(); g.stroke();
+  }
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
 
-export function creerPersonnages({ scene, camera }) {
+// Éclairage commun aux personnages et au ballon : lumière cuite du lieu (face et contre-jour),
+// lampe torche avec ses ombres, brouillard. Sans lampe, ils ne sont plus que des silhouettes.
+const VERTEX = `
+  uniform vec4 cadre; varying vec2 vUv; varying vec3 vP;
+  void main(){ vUv = cadre.xy + uv * cadre.zw; vec4 m = modelMatrix * vec4(position, 1.); vP = m.xyz; gl_Position = projectionMatrix * viewMatrix * m; }`;
+const FRAGMENT = (glsl) => `
+  uniform sampler2D map; uniform vec3 face, contre; uniform vec2 texel; uniform float opacite, absorbe;
+  varying vec2 vUv; varying vec3 vP;
+  ${glsl}
+  void main(){
+    vec4 t = texture2D(map, vUv);
+    if (t.a < .5) discard;
+    vec3 V = cameraPosition - vP; float dist = length(V); V /= dist;
+    #ifdef PANNEAU
+    // Liseré de contre-jour, un pixel de l'atlas de large
+    float plein = min(min(texture2D(map, vUv + vec2(texel.x, 0.)).a, texture2D(map, vUv - vec2(texel.x, 0.)).a), texture2D(map, vUv + vec2(0., texel.y)).a);
+    vec3 N = normalize(vec3(V.x, .12, V.z));
+    #else
+    float plein = 1.; vec3 N = normalize(cross(dFdx(vP), dFdy(vP)));
+    #endif
+    float e = eclatLampe(vP + V * .06, N) * (1. - absorbe);
+    vec3 col = t.rgb * (face * (1. - absorbe) + LAMPE * e * .38);
+    col += contre * step(plein, .5) * (.10 + .36 * t.r);
+    float f = brouillard(dist);
+    col = mix(col, air(cameraPosition, vP, dist), f * .25); // une masse plus sombre que l'air : c'est elle qu'on guette
+    gl_FragColor = vec4(col, opacite);
+    #include <colorspace_fragment>
+  }`;
+
+export function creerPersonnages({ scene, camera, lampe }) {
+  function materiauEclaire(map, { panneau = false, ...reste } = {}) {
+    return new THREE.ShaderMaterial({
+      uniforms: { ...lampe.uniforms, map: { value: map }, cadre: { value: new THREE.Vector4(0, 0, 1, 1) }, face: { value: new THREE.Vector3(0.1, 0.1, 0.1) },
+        contre: { value: new THREE.Vector3() }, texel: { value: new THREE.Vector2(1 / TAILLE_ATLAS[0], 1 / TAILLE_ATLAS[1]) }, opacite: { value: 1 }, absorbe: { value: 0 } },
+      vertexShader: VERTEX, fragmentShader: FRAGMENT(lampe.glsl), defines: panneau ? { PANNEAU: 1 } : {}, side: panneau ? THREE.DoubleSide : THREE.FrontSide, ...reste,
+    });
+  }
   const chargeur = new THREE.TextureLoader();
   const plan = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
   const solGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
@@ -71,7 +110,7 @@ export function creerPersonnages({ scene, camera }) {
     polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   const tous = [];
   const ballons = [];
-  let eclairage = null; // (x, z) → [r, v, b], fourni par le monde
+  let eclairage = null; // (x, z, camera) → { face: [r, v, b], contre: [r, v, b] }, fourni par le monde
   let balloMat = null;
   let contourMat = null;
   let ballonGeo = null;
@@ -95,13 +134,14 @@ export function creerPersonnages({ scene, camera }) {
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.magFilter = texture.minFilter = THREE.NearestFilter;
     texture.generateMipmaps = false;
-    const materiau = new THREE.MeshBasicMaterial({ map: texture, alphaTest: 0.5, side: THREE.DoubleSide });
+    const materiau = materiauEclaire(texture, { panneau: true });
     const panneau = new THREE.Mesh(plan, materiau);
+    panneau.layers.enable(COUCHE_OMBRE_AJOUREE); // son ombre grandit sur les murs
     objet.add(panneau, creerOmbre(1.35, 0.75));
     scene.add(objet);
 
     const p = { objet, panneau, materiau, texture, nom, charge: false, visible: true, yaw: 0, anim: 'immobile',
-      boucle: true, ips: 0, t: 0, vue: 'face', lumiere: [1, 1, 1] };
+      boucle: true, ips: 0, t: 0, vue: 'face', lumiere: null };
     tous.push(p);
     return {
       objet,
@@ -126,27 +166,28 @@ export function creerPersonnages({ scene, camera }) {
   function creerBallon() {
     if (!ballonGeo) {
       // Dégonflé : une sphère aplatie avec un creux.
-      ballonGeo = new THREE.SphereGeometry(0.15, 14, 10);
+      ballonGeo = new THREE.SphereGeometry(0.115, 14, 10);
       const pos = ballonGeo.attributes.position;
       for (let i = 0; i < pos.count; i++) {
         const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
-        const r = Math.hypot(x, z) / 0.15;
+        const r = Math.hypot(x, z) / 0.115;
         pos.setY(i, y * 0.68 - (y > 0 ? 0.05 * Math.max(0, 1 - r * 1.5) : 0) + 0.018 * Math.sin(x * 30 + z * 17));
       }
-      balloMat = new THREE.MeshBasicMaterial({ map: textureBallon() });
-      contourMat = new THREE.MeshBasicMaterial({ color: '#271411', side: THREE.BackSide });
+      balloMat = materiauEclaire(textureBallon());
+      contourMat = new THREE.MeshBasicMaterial({ color: '#120806', side: THREE.BackSide });
     }
     const groupe = new THREE.Group();
     const m = new THREE.Mesh(ballonGeo, balloMat);
+    m.layers.enable(COUCHE_OMBRE);
     const contour = new THREE.Mesh(ballonGeo, contourMat);
     contour.scale.setScalar(1.14);
     m.add(contour);
     m.rotation.z = 0.55;
-    const o = creerOmbre(0.42, 0.42);
+    const o = creerOmbre(0.32, 0.32);
     groupe.add(m, o);
     groupe.visible = false;
     scene.add(groupe);
-    const b = { groupe, m, o };
+    const b = { groupe, m, o, materiau: balloMat, lumiere: null };
     ballons.push(b);
     return {
       definirPosition(x, y, z) {
@@ -212,9 +253,7 @@ export function creerPersonnages({ scene, camera }) {
         if (angle > 0) miroir = -1;
       }
       const [x, y, l, h, centre] = liste[i];
-      const t = p.texture;
-      t.repeat.set(l / TAILLE_ATLAS[0] * miroir, h / TAILLE_ATLAS[1]);
-      t.offset.set((miroir > 0 ? x : x + l) / TAILLE_ATLAS[0], 1 - (y + h) / TAILLE_ATLAS[1]);
+      p.materiau.uniforms.cadre.value.set((miroir > 0 ? x : x + l) / TAILLE_ATLAS[0], 1 - (y + h) / TAILLE_ATLAS[1], l / TAILLE_ATLAS[0] * miroir, h / TAILLE_ATLAS[1]);
       // Échelle par animation : la hauteur du premier cadre donne la taille réelle.
       const ref = liste === cadres.lancer ? 50 : Math.max(...liste.map((c) => c[3]));
       const m = FICHES[p.nom].taille / ref;
@@ -225,11 +264,45 @@ export function creerPersonnages({ scene, camera }) {
       p.panneau.rotation.order = 'YXZ';
       p.panneau.rotation.z = penche;
 
-      const l3 = eclairage ? eclairage(pos.x, pos.z) : [1, 1, 1];
-      for (let k = 0; k < 3; k++) p.lumiere[k] += (Math.max(0.42, Math.min(1.12, l3[k])) - p.lumiere[k]) * Math.min(1, dtJeu * 6 + 0.02);
-      p.materiau.color.setRGB(...p.lumiere);
+      eclairer(p, pos.x, pos.z, dtJeu);
+    }
+    for (const b of ballons) if (b.groupe.visible) eclairer(b, b.groupe.position.x, b.groupe.position.z, dtJeu);
+    if (ombreHumaine?.visible) {
+      const pos = ombreHumaine.position;
+      ombreHumaine.rotation.y = Math.atan2(camera.position.x - pos.x, camera.position.z - pos.z);
+      eclairer(ombre, pos.x, pos.z, dtJeu);
     }
   }
 
-  return { creerPersonnage, creerBallon, update, definirEclairage(f) { eclairage = f; } };
+  // Lumière du lieu, lissée. Jamais nulle : une masse brune, pas un trou.
+  function eclairer(p, x, z, dt) {
+    const l = eclairage ? eclairage(x, z, camera.position) : { face: [0.5, 0.42, 0.34], contre: [0, 0, 0] };
+    const k = p.lumiere ? Math.min(1, dt * 6 + 0.02) : 1, u = p.materiau.uniforms;
+    p.lumiere ??= { face: [0, 0, 0], contre: [0, 0, 0] };
+    for (let i = 0; i < 3; i++) {
+      p.lumiere.face[i] += (Math.max(MINIMUM[i], Math.min(1.1, l.face[i])) - p.lumiere.face[i]) * k;
+      p.lumiere.contre[i] += (Math.min(1.4, l.contre[i]) - p.lumiere.contre[i]) * k;
+    }
+    u.face.value.fromArray(p.lumiere.face); u.contre.value.fromArray(p.lumiere.contre);
+  }
+
+  // Incident « silhouette » : la forme de Philippe, sans aucun détail. Elle boit la lumière.
+  let ombreHumaine = null, ombre = null;
+  function silhouette(x, z, visible, opacite = 1) {
+    const source = tous.find((p) => p.nom === 'philippe');
+    if (!ombreHumaine) {
+      if (!visible || !source) return;
+      ombre = { materiau: materiauEclaire(source.texture, { panneau: true, transparent: true }), lumiere: null };
+      ombre.materiau.uniforms.absorbe.value = 1;
+      const [cx, cy, l, h] = CADRES.philippe.face[0];
+      ombre.materiau.uniforms.cadre.value.set(cx / TAILLE_ATLAS[0], 1 - (cy + h) / TAILLE_ATLAS[1], l / TAILLE_ATLAS[0], h / TAILLE_ATLAS[1]);
+      ombreHumaine = new THREE.Mesh(plan, ombre.materiau);
+      ombreHumaine.scale.set(1.86 * l / h, 1.86, 1); ombreHumaine.renderOrder = 3;
+      scene.add(ombreHumaine);
+    }
+    ombreHumaine.visible = !!visible && opacite > 0.01;
+    if (visible) { ombreHumaine.position.set(x, 0, z); ombre.materiau.uniforms.opacite.value = opacite; }
+  }
+
+  return { creerPersonnage, creerBallon, update, silhouette, cacherSilhouette() { if (ombreHumaine) ombreHumaine.visible = false; }, definirEclairage(f) { eclairage = f; } };
 }

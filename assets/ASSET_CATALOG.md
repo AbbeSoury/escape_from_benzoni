@@ -64,7 +64,7 @@ Légende : [ ] à produire · [x] présent et validé · [~] en cours
 | [~] | `characters/atlas-3d/generer_atlas.py` | Script qui fabrique les deux atlas (Python, Pillow, NumPy). Les originaux ne sont pas modifiés |
 
 Origine : images existantes du projet, retouchées par script. Aucune source tierce. À valider par Jules.
-Les textures du décor 3D du terrain (-3) sont dessinées par code dans `jeu3d/src/monde/materiaux.js` : aucun fichier image.
+Les matières du décor 3D des trois niveaux sont dessinées par code dans `jeu3d/src/monde/materiaux.js` et `jeu3d/src/monde/decors/` : aucun fichier image, aucun asset importé.
 
 ## 3. Décors
 
