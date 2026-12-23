@@ -19,3 +19,11 @@ La durée cible de 5 à 10 minutes est une hypothèse de conception à valider p
 ## Prototype procédural
 
 Ouvrir [`prototype-procedural.html`](./prototype-procedural.html) pour tester la boucle d'événements procéduraux : tirage contextuel, choix, conséquences et GameState visible en JSON. Le prototype réutilise les décors et portraits présents dans `assets/` et fonctionne sans build ni dépendance.
+
+## Studio 3D
+
+La version horreur 3D (Three.js) est en préparation. Une équipe d'agents Claude Code est définie dans `.claude/agents/` : direction de jeu, gameplay et IA, décors et rendu, son et ambiance, tests et qualité.
+
+Dans Claude Code, à la racine du dépôt : `/studio <ta demande>`. Pour un seul agent : `@agent-decors-rendu <ta demande>`.
+
+Règles communes, décisions et hypothèses à valider : [`docs/studio/STUDIO.md`](./docs/studio/STUDIO.md).
