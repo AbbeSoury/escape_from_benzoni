@@ -20,9 +20,15 @@ La durée cible de 5 à 10 minutes est une hypothèse de conception à valider p
 
 Ouvrir [`prototype-procedural.html`](./prototype-procedural.html) pour tester la boucle d'événements procéduraux : tirage contextuel, choix, conséquences et GameState visible en JSON. Le prototype réutilise les décors et portraits présents dans `assets/` et fonctionne sans build ni dépendance.
 
+## Jeu 3D : le terrain (-3)
+
+Premier niveau jouable de la version horreur 3D (Three.js, première personne), dans `jeu3d/`. Les modules ne se chargent pas en double-cliquant sur le fichier : lancer `python3 -m http.server 8000` à la racine, puis ouvrir `http://localhost:8000/jeu3d/`. Il faut un ordinateur avec clavier et souris.
+
+Tests dans un vrai navigateur : [`jeu3d/tests/LISEZMOI.md`](./jeu3d/tests/LISEZMOI.md).
+
 ## Studio 3D
 
-La version horreur 3D (Three.js) est en préparation. Une équipe d'agents Claude Code est définie dans `.claude/agents/` : direction de jeu, gameplay et IA, décors et rendu, son et ambiance, tests et qualité.
+Une équipe d'agents Claude Code est définie dans `.claude/agents/` : direction de jeu, gameplay et IA, décors et rendu, son et ambiance, tests et qualité.
 
 Dans Claude Code, à la racine du dépôt : `/studio <ta demande>`. Pour un seul agent : `@agent-decors-rendu <ta demande>`.
 
