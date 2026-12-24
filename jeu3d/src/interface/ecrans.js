@@ -1,5 +1,6 @@
 // Écrans pleins : accueil, pause, game over, bilan. Un seul visible à la fois.
 import { CARACS, TEXTES as T, titreEvenement } from '../noyau/textes.js';
+import { FINS } from '../noyau/sauvegarde.js';
 import { el, duree, typo } from './dom.js';
 
 export function creerEcrans(contexte) {
@@ -93,9 +94,24 @@ export function creerEcrans(contexte) {
       .replace('{stat}', mieux ? `${CARACS[mieux].nom} +${max}` : 'Tu es entier.');
   }
 
-  const bilan = el('dl', 'bilan');
+  // ------------------------------------------------ fin de l'histoire, puis bilan
+  const finTitre = el('h2'), finTextes = el('div', 'recit');
+  ecran('fin', el('div', 'epilogue', finTitre, finTextes,
+    el('div', 'boutons', bouton(T.fins.suite, () => montrer('victoire'), 'principal'))));
+  const illustration = new URL('../../../assets/backgrounds/level-00-ground-floor.png', import.meta.url).href;
+
+  function preparerFin(fin, vues) {
+    const { titre, textes } = T.fins.liste[fin];
+    finTitre.textContent = bilanTitre.textContent = titre;
+    finTextes.replaceChildren(...textes.map((t) => el('p', '', typo(t))));
+    ecrans.fin.classList.toggle('rue', fin === 'parking');
+    ecrans.fin.style.setProperty('--decor', fin === 'parking' ? 'none' : `url("${illustration}")`);
+    bilanFin.textContent = T.fins.compte.replace('{n}', FINS.indexOf(fin) + 1).replace('{vues}', vues.length).replaceAll('{total}', FINS.length);
+  }
+
+  const bilan = el('dl', 'bilan'), bilanTitre = el('h2'), bilanFin = el('p', 'suite');
   ecran('victoire', el('div', 'carton large',
-    el('h2', '', T.bilan.titre), bilan, el('p', 'suite', T.bilan.suite),
+    bilanTitre, bilan, bilanFin,
     el('div', 'boutons', bouton(T.boutons.nouvelle, () => contexte.commencer(), 'principal'),
       bouton(T.boutons.accueil, () => contexte.allerAccueil()))));
 
@@ -144,7 +160,7 @@ export function creerEcrans(contexte) {
         cause.textContent = Object.hasOwn(causes, c) ? causes[c] : causes.autre;
         montrer('gameover');
       });
-      bus.on('partie:victoire', (contenu) => { remplirBilan(contenu); montrer('victoire'); });
+      bus.on('partie:victoire', (contenu) => { remplirBilan(contenu); preparerFin(contenu.fin, contenu.fins); montrer('fin'); });
     },
     update() {},
   };

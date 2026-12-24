@@ -35,7 +35,7 @@ Avec `?debug=1&graine=7` sauf mention contraire. « Avancer » = `__jeu.avancer(
 - [ ] C3. Finir le -3 affiche l'interlude « NIVEAU -2 », puis le -2 démarre en moins de 8 s, sans rechargement de page. De même vers le -1.
 - [ ] C4. Au changement de niveau : caractéristiques, usages du face à face, sifflet, gourde, baskets et badge sont conservés ; fusibles, clés et plans ne le sont pas.
 - [ ] C5. Game over au -2 puis « Recommencer ce niveau » : on repart au -2 avec les caractéristiques et objets de l'entrée, mêmes emplacements et événements. « Nouvelle partie » repart du -3 avec les valeurs de départ.
-- [ ] C6. Le bilan final n'apparaît qu'après le -1 et contient « La suite : rez-de-chaussée, à venir. »
+- [ ] C6. Le bilan final n’apparaît qu’après la dernière sortie (rez-de-chaussée depuis la V2).
 - [ ] C7. `?debug=1&niveau=-2` ouvre le -2. Sans `debug=1`, `niveau` est ignoré.
 - [ ] C8. Trois allers `__jeu.allerNiveau` -3 → -1 → -3 : `geometries` et `textures` de `mesures()` reviennent à ± 5 % de leur valeur initiale.
 - [ ] C9. Un robot qui connaît tout, **en marchant**, sans Philippe ni événement, met au moins 135 s par niveau et par solution (graines 1 à 10). Au -1, compter le leurre par l'interphone.

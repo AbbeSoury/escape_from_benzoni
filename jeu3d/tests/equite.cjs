@@ -17,7 +17,7 @@ const STYLES = { prudent: { prudent: true }, cherche: { prudent: true, cherche: 
 async function jouerParties(p, { parties, style, depart = 1, essaisMax = 8 }) {
   const lignes = [];
   for (let g = depart; g < depart + parties; g++) lignes.push(...await p.ev(async ([graine, options, max]) => {
-    const sortie = [], ordre = graine % 2 ? ['courant', 'escalier', 'clavier'] : ['manivelle', 'ascenseur', 'noir'];
+    const sortie = [], ordre = graine % 2 ? ['courant', 'escalier', 'clavier', 'grande-porte'] : ['manivelle', 'ascenseur', 'noir', 'parking'];
     __jeu.demarrer(graine); __jeu.contexte.entrees.verrouiller(); // rendu au bilan précédent
     let s = graine * 7919; const alea = () => (s = (s * 16807) % 2147483647) / 2147483647;
     for (const solution of ordre) for (let essai = 0; essai < max; essai++) {
@@ -42,7 +42,7 @@ const med = (l) => (l.length ? [...l].sort((a, b) => a - b)[Math.floor(l.length 
 const compter = (l) => Object.entries(l.reduce((a, x) => ((a[x] = (a[x] || 0) + 1), a), {})).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(', ');
 function resumer(l) {
   const sortie = [];
-  for (const s of ['courant', 'manivelle', 'escalier', 'ascenseur', 'clavier', 'noir']) {
+  for (const s of ['courant', 'manivelle', 'escalier', 'ascenseur', 'clavier', 'noir', 'grande-porte', 'parking']) {
     const x = l.filter((r) => r.solution === s); if (!x.length) continue;
     const g = x.filter((r) => r.gagne), m = x.filter((r) => r.phase === 'gameover'), un = x.filter((r) => r.essai === 0);
     sortie.push(`${s} : ${un.filter((r) => r.gagne).length}/${un.length} au 1er essai, ${g.length}/${x.length} essais réussis, durée médiane ${med(g.map((r) => r.t))} s ; morts : ${compter(m.map((r) => r.cause))} ; `

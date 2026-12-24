@@ -5,8 +5,9 @@ import { creerSocle } from './socle.js';
 import { creerDecorTerrain } from './decors/terrain.js';
 import { creerDecorVestiaires } from './decors/vestiaires.js';
 import { creerDecorSalles } from './decors/salles.js';
+import { creerDecorHall } from './decors/hall.js';
 
-const CONSTRUCTEURS = { terrain: creerDecorTerrain, vestiaires: creerDecorVestiaires, salles: creerDecorSalles };
+const CONSTRUCTEURS = { terrain: creerDecorTerrain, vestiaires: creerDecorVestiaires, salles: creerDecorSalles, hall: creerDecorHall };
 
 export function creerMonde(contexte) {
   const { bus, rendu } = contexte;

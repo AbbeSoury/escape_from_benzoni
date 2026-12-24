@@ -43,10 +43,11 @@ export function creerNiveaux(contexte, NIVEAUX, ORDRE) {
     // La sortie est franchie. L'interlude masque le chargement du niveau suivant.
     terminer(sortie) {
       const { id, niveau, titre } = contexte.donnees;
-      const { solution, temps, stats, objets, historique } = etat;
+      const { temps, stats, objets, historique } = etat;
+      const suivant = niveaux.suivant();
+      const solution = suivant ? etat.solution : sortie; // au dernier niveau, la porte franchie décide de la fin
       historique.niveaux.push({ id, niveau, titre, solution, temps });
       for (const e of etat.evenementsJoues) historique.evenements.push({ niveau: id, ...e });
-      const suivant = niveaux.suivant();
       etat.phase = suivant ? 'interlude' : 'victoire';
       bus.emit('niveau:termine', { id, solution, sortie, temps, stats: { ...stats }, objets: objets.slice() });
       if (suivant) {
@@ -54,9 +55,10 @@ export function creerNiveaux(contexte, NIVEAUX, ORDRE) {
         contexte.ecrans.montrerInterlude(NIVEAUX[suivant].niveau, { titre, temps, avant: etat.entree.stats, apres: stats });
         return;
       }
-      sauverProgression(etat);
+      const fin = etat.drapeaux.chrono ? 'chrono' : sortie;
+      const fins = sauverProgression(etat, fin);
       bus.emit('partie:victoire', {
-        stats: { ...stats }, objets: objets.slice(), temps: etat.tempsTotal, graine: etat.graine, solution,
+        stats: { ...stats }, objets: objets.slice(), temps: etat.tempsTotal, graine: etat.graine, solution, fin, fins,
         niveaux: historique.niveaux.slice(), evenements: historique.evenements.slice(),
       });
     },

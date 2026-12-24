@@ -9,7 +9,14 @@
   const LEURRE = [
     { id: 'interphone', mode: 'tenir', fait: 'false', une: true }, VA(17.5, 7.4), VA(12.8, 9.6), VA(12.8, 12.1), VA(7.2, 14.8), VA(3.3, 17.25),
   ];
+  // Rez-de-chaussée : le standard de la loge l'envoie à la buvette ; on revient par le club-house, à couvert.
+  const APPEL = [{ id: 'standard', mode: 'tenir', fait: 'false', une: true }, VA(4.4, 13.2), VA(5.3, 17.3)];
+  const BADGE = { id: 'badge-double', mode: 'E', fait: "e.objets.includes('badge') || e.objets.includes('badge-double')" }; // le vrai badge en dispense
+  const PORTE = [O('cle-rideau'), BADGE, T('tableau-rideau', 'rideau-arme'), T('lecteur', 'rideau'), { mode: 'attendre', fait: "m('porte-hall') === 'ouverte'" }, ...APPEL, SORTIE];
   const SOLUTIONS = {
+    'grande-porte': PORTE,
+    'temps-libre': [T('chronometre', 'chrono'), ...PORTE], // troisième fin
+    parking: [O('pied-de-biche'), O('telecommande'), T('porte-quai', 'quai'), T('portail', 'portail'), { mode: 'attendre', fait: "m('portail') === 'ouverte'" }, ...APPEL, VA(16.9, 17.6), VA(24, 16.8), SORTIE],
     courant: [O('pince'), O('fusible'), O('fusible-2'), T('disjoncteur', 'courant'), T('coffret-gradins', 'coffret-gradins'), T('coffret-couloir', 'coffret-couloir'),
       T('porte', 'chaine'), { id: 'porte', mode: 'E', fait: 'e.drapeaux.porte' }, { mode: 'attendre', fait: "m('porte-coupe-feu') === 'ouverte'" }, SORTIE],
     manivelle: [O('pince'), O('manivelle'), O('embout'), { id: 'etau', mode: 'tenir', fait: "e.objets.includes('manivelle-montee')" },
@@ -26,8 +33,8 @@
     noir: [O('cisaille'), O('gants'), T('armoire-elec', 'noir'), T('batterie', 'batterie'), ...LEURRE, T('porte-sortie', 'poussee'),
       { mode: 'attendre', fait: "m('porte-sortie') === 'ouverte'" }, SORTIE],
   };
-  const DE = { courant: -3, manivelle: -3, escalier: -2, ascenseur: -2, clavier: -1, noir: -1 };
-  const SORTIES = { ascenseur: [-1.6, 23.45], escalier: [37.2, 26.8], courant: [47.8, 29], manivelle: [47.8, 29], clavier: [-2, 19.4], noir: [-2, 19.4] };
+  const DE = { courant: -3, manivelle: -3, escalier: -2, ascenseur: -2, clavier: -1, noir: -1, 'grande-porte': 0, parking: 0 };
+  const SORTIES = { ascenseur: [-1.6, 23.45], escalier: [37.2, 26.8], courant: [47.8, 29], manivelle: [47.8, 29], clavier: [-2, 19.4], noir: [-2, 19.4], 'grande-porte': [16.5, 22], 'temps-libre': [16.5, 22], parking: [36.5, 16.7] };
 
   const lieu = (id) => { // position visée d'une interaction
     const { donnees: d, etat: e, collisions: c } = __jeu;
@@ -73,8 +80,11 @@
       escalier: { c: ['casier-14', 0], b: ['burette', 0], v: ['vanne', 8], t: ['cuve', 6 + (d.moteurs.trempage?.duree || 0), 'cbv'], z: ['porte-escalier', 36 + 2, 't'] },
       ascenseur: { c: ['casier-14', 0], k: ['courroie', 0], t: ['treuil', 10, 'k'], r: ['relais', 8, 't'], z: ['ascenseur', (d.moteurs.ascenseur?.duree || 0) + 2, 'cr'] },
       clavier: { f: ['fusible-alarme', 0], e: ['armoire-elec', 8, 'f'], a: ['boitier-alarme', 12, 'e'], z: ['clavier', 0, 'a'] },
+      'grande-porte': { k: ['cle-rideau', 0], b: ['badge-double', 0], t: ['tableau-rideau', 12, 'k'], z: ['lecteur', 10 + 2 + d.moteurs.rideau?.duree, 'bt'] },
+      parking: { p: ['pied-de-biche', 0], c: ['telecommande', 0], q: ['porte-quai', 16, 'p'], z: ['portail', 3 + 2 + d.moteurs.portail?.duree, 'cq'] },
       noir: { c: ['cisaille', 0], g: ['gants', 0], e: ['armoire-elec', 15, 'cg'], b: ['batterie', 20, 'e'], z: ['porte-sortie', 12 + 1, 'b'] },
     }[solution];
+    if (solution === 'parking') for (const id of ['porte-quai', 'porte-parking']) __jeu.collisions.definirObstacle(id, 'ouverte'); // le portail n'est visé qu'après
     const cle = Object.keys(N);
     let mieux = Infinity, ordre = '';
     const ou = {}; for (const k of cle) ou[k] = N[k][0];

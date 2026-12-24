@@ -46,6 +46,22 @@ export const AMBIANCES = {
       { son: 'grondement', loin: 28,                        chaque: [40, 80], gain: 1, creux: true },
     ],
   },
+  hall: { // une horloge partout, un oiseau derrière le fer
+    arrivee: 22, coupure: 1.3, volume: 0.8,
+    foyers: [
+      { boucle: 'ballast', repere: 'ilot:hall',      gain: 0.35, portee: 2,   electrique: true },
+      { boucle: 'froid',   repere: 'chambre-froide', gain: 0.45, portee: 2.5, electrique: true },
+      { boucle: 'verre',   repere: 'flipper',        gain: 0.3,  portee: 1.5, electrique: true },
+      { boucle: 'ballast', repere: 'bureau-loge',    gain: 0.3,  portee: 1.5, electrique: true },
+    ],
+    lointains: [
+      { son: 'ticTac',     repere: 'bureau-coach',         chaque: [6, 6.1], gain: 0.8, sauf: 'chrono' },
+      { son: 'oiseau',     repere: 'plante-e',             chaque: [16, 38], gain: 0.4 },
+      { son: 'volet',      zones: ['hall', 'parking'],     chaque: [24, 50], gain: 0.6 },
+      { son: 'charpente',  zones: ['hall'], y: 4,          chaque: [28, 55], gain: 0.6, creux: true },
+      { son: 'grondement', loin: 30,                       chaque: [40, 80], gain: 1, creux: true },
+    ],
+  },
 };
 export const AMBIANCE_DEFAUT = { arrivee: 40, coupure: 1, volume: 1, foyers: [], lointains: [] };
 
@@ -60,7 +76,9 @@ export const TENUES = {
   etau: ['lime'], porte: ['scie', 'chaineTombe'], vanne: ['vanne', 'vanneFin'], cuve: ['remous'],
   'porte-escalier': ['serrure', 'verrou'], treuil: ['rouages'], 'casier-14': ['tole', 'casierClaque'],
   'porte-sortie': ['pousse', 'verrou'], interphone: ['bipCourt'],
+  'tableau-rideau': ['rouages', 'disjoncteur'], lecteur: ['bipCourt', 'codeAccepte'], 'porte-quai': ['pousse', 'chaineTombe'], portail: ['bipCourt', 'verrou'],
+  chronometre: ['chronometre', 'arretMoteur'], standard: ['bipCourt', 'decroche'],
 };
 export const TENUE_DEFAUT = ['bricole'];
 
-export const MOTEURS = { porte: 'treuil', trempage: 'bouillon', ascenseur: 'cable', verrou: 'magnetique' };
+export const MOTEURS = { porte: 'treuil', trempage: 'bouillon', ascenseur: 'cable', verrou: 'magnetique', rideau: 'treuil', portail: 'cable' };

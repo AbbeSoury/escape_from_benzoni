@@ -142,6 +142,17 @@ ul { list-style: none; }
 .interlude .noir { max-width: 40rem; text-align: center; }
 .interlude h2 { font: 700 3rem/1 var(--titre); color: var(--orange); }
 .interlude p { margin-top: 1rem; font-size: 1.35rem; }
+/* La fin : l'aube, enfin de la vraie lumière. Les phrases arrivent une par une. */
+.ecran.fin { background: linear-gradient(90deg, rgba(39, 20, 17, .9) 30%, rgba(39, 20, 17, .25)), var(--decor) center / cover, #D95A24; place-content: safe center start; place-items: start; }
+.ecran.fin.rue { background: linear-gradient(90deg, rgba(39, 20, 17, .9) 30%, rgba(39, 20, 17, .2)),
+  radial-gradient(circle at 74% 62%, #FFE8BD 0 9rem, #F3B14C 9.1rem 13rem, #F49A3C 13.1rem 18rem, #D95A24 18.1rem 25rem, #A83225 25.1rem); }
+.ecran.fin::before { display: none; }
+.epilogue { max-width: 36rem; padding: 2rem 2rem 2rem 7vw; }
+.epilogue h2 { font: 700 3.4rem/1 var(--titre); color: var(--orange); margin-bottom: 1.4rem; }
+.epilogue p { font-size: 1.25rem; margin-bottom: 1.1rem; animation: venir 1.4s both; }
+.epilogue p:nth-child(2) { animation-delay: 2.5s; } .epilogue p:nth-child(3) { animation-delay: 5.5s; }
+.sobre .epilogue p { animation: none; }
+@keyframes venir { from { opacity: 0; transform: translateY(.6rem); } }
 .interlude .court { margin-top: 2rem; font-size: 1rem; opacity: .85; }
 .accueil { grid-template-columns: minmax(0, 27rem) minmax(0, 21rem); }
 .affiche h1 { font: 700 3.1rem/.98 var(--titre); color: var(--creme); text-shadow: .22rem .22rem 0 var(--brique); }

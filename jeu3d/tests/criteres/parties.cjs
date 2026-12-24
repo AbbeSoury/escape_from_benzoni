@@ -1,11 +1,12 @@
 // Parties entières, du clic d'accueil au bilan : événements, incidents et Philippe actifs, clavier réel, aucune téléportation ni objet donné.
 const { verifier } = require('../outils.cjs');
-const TITRES = { terrain: 'NIVEAU -2', vestiaires: 'NIVEAU -1' };
+const TITRES = { terrain: 'NIVEAU -2', vestiaires: 'NIVEAU -1', salles: 'REZ-DE-CHAUSSÉE' };
 const PERSISTANTS = ['sifflet', 'gourde', 'baskets', 'badge'];
 
 async function partie(neuve, graine, solutions, essaisMax = 15) {
   const p = await neuve({ url: `/jeu3d/?debug=1&graine=${graine}` }), trace = [];
   await p.entrer();
+  verifier(await p.ev(() => __jeu.etat.niveau) === 'terrain', 'La partie ne commence pas au -3');
   for (const solution of solutions) {
     let essais = 1, b;
     for (;; essais++) {
@@ -15,7 +16,7 @@ async function partie(neuve, graine, solutions, essaisMax = 15) {
       await p.geler(false); await p.clic('Recommencer ce niveau');
       await p.page.waitForFunction(() => __jeu.etat.phase === 'jeu' && document.pointerLockElement); await p.geler();
     }
-    verifier(['interlude', 'victoire'].includes(b.phase) && b.fin?.solution === solution, `${solution} : ${JSON.stringify(b)}`);
+    verifier(['interlude', 'victoire'].includes(b.phase) && b.fin?.solution === (solution === 'temps-libre' ? 'grande-porte' : solution), `${solution} : ${JSON.stringify(b)}`);
     trace.push(`${solution} ${b.fin.temps.toFixed(0)} s, essai ${essais}`);
     if (b.phase === 'victoire') break;
     // L'interlude, puis le niveau suivant, sans recharger la page.
@@ -29,9 +30,14 @@ async function partie(neuve, graine, solutions, essaisMax = 15) {
     verifier(JSON.stringify(apres) === JSON.stringify({ ...avant, o: avant.o.filter((o) => PERSISTANTS.includes(o)) }), `${JSON.stringify(avant)} puis ${JSON.stringify(apres)}`);
     verifier(duree < 8, `Interlude de ${duree} s`); trace.push(`interlude ${duree.toFixed(1)} s`);
   }
+  // La fin de l'histoire, puis le bilan.
+  const fin3 = { 'grande-porte': 'LE JOUR', parking: 'LA RUE', 'temps-libre': 'LE TEMPS LIBRE' }[solutions.at(-1)];
+  const titreFin = await p.page.locator('.ecran.fin h2').innerText(); verifier(titreFin === fin3, `Fin : ${titreFin}`);
+  await p.page.waitForTimeout(8000); await p.capture(`fin-${solutions.at(-1)}`);
+  await p.geler(false); await p.clic('Voir le bilan'); await p.geler();
   const texte = await p.page.locator('.victoire').innerText(), fin = (await p.ev(() => __jeu.journal.filter((e) => e.nom === 'partie:victoire').at(-1).contenu));
-  for (const mot of ['Sang-froid', 'Endurance', 'Agilité', 'Force', 'Chance', 'Temps', 'rez-de-chaussée, à venir']) verifier(texte.includes(mot), `Bilan sans « ${mot} »`);
-  verifier(fin.niveaux.map((n) => n.solution).join() === solutions.join(), JSON.stringify(fin.niveaux));
+  for (const mot of ['Sang-froid', 'Endurance', 'Agilité', 'Force', 'Chance', 'Temps', fin3, 'Fins découvertes : 1 sur 3']) verifier(texte.includes(mot), `Bilan sans « ${mot} »`);
+  verifier(fin.niveaux.map((n) => n.solution).join() === solutions.join().replace('temps-libre', 'grande-porte'), JSON.stringify(fin.niveaux));
   await p.capture(`bilan-${solutions[0]}`);
   const sauve = await p.ev(() => JSON.parse(localStorage.getItem('benzoni3d.progression'))); verifier(sauve.version === 2 && sauve.niveauSuivant === 0, JSON.stringify(sauve));
   await p.geler(false); await p.clic('Nouvelle partie'); await p.page.waitForFunction(() => __jeu.etat.phase === 'jeu' && __jeu.etat.niveau === 'terrain' && document.pointerLockElement);
@@ -40,12 +46,13 @@ async function partie(neuve, graine, solutions, essaisMax = 15) {
 }
 
 module.exports = {
-  'T2+V1+S2+C1+C3+C4+C6 partie entière : courant, escalier, clavier': ({ neuve }) => partie(neuve, 1, ['courant', 'escalier', 'clavier']),
-  'T2+V1+S2+C1+C3+C4+C6 partie entière : manivelle, ascenseur, noir': ({ neuve }) => partie(neuve, 32, ['manivelle', 'ascenseur', 'noir']),
+  'T2+V1+S2+C1+C3+C4+C6 partie entière : courant, escalier, clavier, grande porte': ({ neuve }) => partie(neuve, 1, ['courant', 'escalier', 'clavier', 'grande-porte']),
+  'T2+V1+S2+C1+C3+C4+C6 partie entière : manivelle, ascenseur, noir, parking': ({ neuve }) => partie(neuve, 32, ['manivelle', 'ascenseur', 'noir', 'parking']),
+  'T2+V1+S2+H2 partie entière : courant, escalier, noir, temps libre': ({ neuve }) => partie(neuve, 5, ['courant', 'escalier', 'noir', 'temps-libre']),
   'aucun ordre ne bloque la sortie': async ({ p }) => {
     // Actions au hasard, dans n'importe quel ordre, événements et incidents compris : la porte finit toujours par s'ouvrir.
     const r = [];
-    for (const n of [-3, -2, -1]) r.push(...await p.ev(async (n) => {
+    for (const n of [-3, -2, -1, 0]) r.push(...await p.ev(async (n) => {
       const l = []; for (let g = 1; g <= 12; g++) {
         __jeu.demarrer(g, n); __jeu.contexte.entrees.verrouiller(); __jeu.figerPhilippe(true); let s = g * 7919; const h = (k) => (s = (s * 16807) % 2147483647) % k, e = __jeu.etat, D = __jeu.donnees;
         const tape = (t, c) => dispatchEvent(new KeyboardEvent(t, { code: c, bubbles: true })), clic = (c) => { tape('keydown', c); tape('keyup', c); };
@@ -64,7 +71,7 @@ module.exports = {
       } return l;
     }, n));
     const bloques = r.filter((x) => !x.ouverte); verifier(!bloques.length, JSON.stringify(bloques.slice(0, 3)));
-    return `${r.length} parties au hasard, ${Math.max(...r.map((x) => x.k))} actions au plus ; solutions ${['courant', 'manivelle', 'escalier', 'ascenseur', 'clavier', 'noir'].map((s) => `${s} ${r.filter((x) => x.solution === s).length}`).join(', ')}`;
+    return `${r.length} parties au hasard, ${Math.max(...r.map((x) => x.k))} actions au plus ; solutions ${['courant', 'manivelle', 'escalier', 'ascenseur', 'clavier', 'noir', 'grande-porte', 'parking'].map((s) => `${s} ${r.filter((x) => x.solution === s).length}`).join(', ')}`;
   },
   "Échap et changement d'onglet pendant l'interlude": async ({ p }) => {
     const r = [];

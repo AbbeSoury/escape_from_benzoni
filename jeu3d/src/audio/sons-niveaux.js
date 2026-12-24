@@ -139,6 +139,13 @@ export const SONS_NIVEAUX = {
       v.bruit({ f: 700, q: 2, t, d: 0.09, g: 0.4 });
     });
   },
+  ticTac(v) { // le grand chronomètre du bureau : six secondes, puis il recommence
+    suite(6, (i) => { v.bruit({ f: i % 2 ? 3300 : 4100, q: 6, t: i, d: 0.025, g: 0.7 }); v.ton({ type: 'triangle', f: i % 2 ? 1500 : 1900, t: i, d: 0.04, g: 0.25 }); });
+  },
+  oiseau(v, _, varier) { // il fait jour, de l'autre côté
+    const base = varier(3300, 0.08);
+    suite(5, (i) => v.ton({ f: base * [1, 1.16, 1.05, 1.24, 0.94][i], f1: base * [1.2, 1, 1.22, 1.02, 1.1][i], t: varier(i * 0.19, 0.12), d: 0.12, g: 0.16, attaque: 0.02 }));
+  },
   escalier(v, _, varier) { // les marches de Valentin, puis une de trop
     suite(10, (i) => {
       const trop = i === 9;

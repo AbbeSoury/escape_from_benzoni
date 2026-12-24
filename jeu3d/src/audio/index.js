@@ -823,7 +823,7 @@ export function creerAudio(contexte) {
       if (escalierAVenir) jouer('escalier', { gain: 0.6, priorite: 3, ralentie: false });
       escalierAVenir = false;
     },
-    'niveau:termine'() { escalierAVenir = contexte.donnees?.niveau < -1; },
+    'niveau:termine'() { escalierAVenir = contexte.donnees?.niveau < 0; },
     'partie:debut'() { activer(); },
     'partie:pause'({ active }) { partie.pause = active; appliquerPause(); },
     'partie:gameover'() {
@@ -895,7 +895,7 @@ export function creerAudio(contexte) {
       if ((l.reste -= dt) > 0) continue;
       l.reste = entre(l.chaque);
       const position = l.repere ? repere(l.repere) : l.loin ? autour(l.loin) : pointDans(l.zones, l.y);
-      if (!position || (l.electrique && !lumiereDe(zoneDe(position)))) continue;
+      if (!position || (l.electrique && !lumiereDe(zoneDe(position))) || contexte.etat.drapeaux[l.sauf]) continue;
       const lancer = () => { if (partie.incident?.id !== 'silence') jouer(l.son, { position, lointain: !!l.loin, reference: l.loin ? 12 : 4, gain: l.gain, priorite: 0 }); };
       if (l.creux) { partie.baisse = Math.max(partie.baisse, 1.4); reglerAmbiance(0.6); plusTard(1.2, lancer); } else lancer();
     }

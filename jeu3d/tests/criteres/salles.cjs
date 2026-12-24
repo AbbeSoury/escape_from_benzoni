@@ -47,7 +47,7 @@ module.exports = {
     for (const [solution, drapeaux] of [['noir', ['noir', 'batterie']], ['clavier', ['clavier', 'courant', 'alarme', 'verrou']]]) for (const graine of [1, 2, 3]) {
       await p.partie(graine, -1); await p.ev(([s, d]) => { __jeu.etat.evenementsTires.length = 0; __jeu.incidents(false); for (const x of d) __jeu.drapeau(x); __jeu.etat.solution = s; if (s === 'noir') __jeu.lumiere('*', 0); else __jeu.collisions.definirObstacle('porte-sortie', 'ouverte'); __jeu.philippe.garder('U1'); __jeu.placerPhilippe(3.3, 19.4, -Math.PI / 2, 'ronde'); __jeu.teleporter(27.8, 4.7, 0); __jeu.torche(false); __jeu.avancer(1.5); }, [solution, drapeaux]);
       const b = await p.piloter({ solution, depuis: 'interphone' }, 90);
-      verifier(b.phase === 'victoire', `${solution}, graine ${graine} : ${b.phase} à ${b.temps.toFixed(0)} s, étape ${b.etape}, ${JSON.stringify(await p.etat())}`); temps.push(`${solution} ${b.temps.toFixed(0)} s`);
+      verifier(b.phase === 'interlude', `${solution}, graine ${graine} : ${b.phase} à ${b.temps.toFixed(0)} s, étape ${b.etape}, ${JSON.stringify(await p.etat())}`); temps.push(`${solution} ${(b.fin ?? b).temps.toFixed(0)} s`);
     }
     return temps.join(', ');
   },

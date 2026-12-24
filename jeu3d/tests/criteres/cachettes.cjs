@@ -4,7 +4,7 @@ const { verifier } = require('../outils.cjs');
 module.exports = {
   'C17+V5 entrer, passer inaperçu, ressortir': async ({ p }) => {
     let n = 0;
-    for (const niveau of [-3, -2, -1]) {
+    for (const niveau of [-3, -2, -1, 0]) {
       await p.partie(7, niveau, { calme: true });
       for (const c of await p.ev(() => __jeu.donnees.cachettes)) {
         await p.partie(7, niveau, { calme: true });
@@ -50,7 +50,7 @@ module.exports = {
   'cachette sans issue : le souffle ne doit pas le retenir': async ({ p }) => {
     // Caché sans avoir été vu, stress nul, on ne touche plus à rien pendant 5 min : il ne doit jamais camper plus de 45 s devant.
     const pires = [];
-    for (const niveau of [-3, -2, -1]) for (const c of await p.ev(async (n) => { __jeu.demarrer(3, n); return __jeu.donnees.cachettes.map((x) => x.id); }, niveau)) {
+    for (const niveau of [-3, -2, -1, 0]) for (const c of await p.ev(async (n) => { __jeu.demarrer(3, n); return __jeu.donnees.cachettes.map((x) => x.id); }, niveau)) {
       await p.partie(3, niveau); await p.ev((id) => { __jeu.etat.evenementsTires.length = 0; __jeu.incidents(false); __jeu.entrerCachette(id, false); }, c);
       const t = await p.ev(() => { let t = 0, max = 0; for (let i = 0; i < 300 && __jeu.etat.phase === 'jeu'; i++) { __jeu.avancer(1); t = __jeu.philippe.distanceJoueur() < 2 ? t + 1 : 0; max = Math.max(max, t); } return max; });
       pires.push([t, `${niveau} ${c}`]);

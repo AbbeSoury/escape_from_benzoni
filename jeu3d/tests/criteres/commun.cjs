@@ -1,6 +1,6 @@
 // Règles valables à tous les niveaux.
 const { verifier, pause } = require('../outils.cjs');
-const NIVEAUX = [-3, -2, -1];
+const NIVEAUX = [-3, -2, -1, 0];
 
 module.exports = {
   'C1 démarrage normal, sans outil de test': async ({ neuve }) => {
@@ -66,7 +66,7 @@ module.exports = {
       for (const s of Object.keys(__pilote.DE)) for (let g = 1; g <= 10; g++) { __jeu.demarrer(g, __pilote.DE[s]); (l[s] ??= []).push(__pilote.tempsMinimal(s).temps); }
       return l;
     });
-    const leurre = { clavier: 70, noir: 41 }; // verrou, pendant lequel on prépare le leurre ; aller, appel et retour de l'interphone
+    const leurre = { clavier: 70, noir: 41, 'grande-porte': 13, parking: 21 }; // les deux du 0 : mesurés par H5. Verrou, pendant lequel on prépare le leurre ; aller, appel et retour de l'interphone
     const min = Object.entries(r).map(([s, l]) => [s, Math.min(...l) + (leurre[s] || 0)]);
     const courts = min.filter(([, t]) => t < 135);
     verifier(!courts.length, courts.map(([s, t]) => `${s} ${t.toFixed(0)} s`).join(', '));
@@ -158,7 +158,7 @@ module.exports = {
     await p.page.waitForFunction(() => window.__theme.currentTime >= 12 && window.__theme.currentTime < 30, null, { timeout: 10000 });
     await p.ev(() => __jeu.recommencer()); await attendre('niveau recommencé', 0.13, 0.27);
     verifier(!p.defauts.length, p.defauts.join(' | '));
-    return 'aux trois niveaux, retirée au soupçon, ouverte en poursuite, bouclée sans trou, reprise après un nouvel essai';
+    return 'à tous les niveaux, retirée au soupçon, ouverte en poursuite, bouclée sans trou, reprise après un nouvel essai';
   },
   'C16 accroupi, immobile, dans le noir à 3 m': async ({ p }) => {
     await p.partie(7, -3, { calme: true });
@@ -206,7 +206,7 @@ module.exports = {
   'C20 dix-huit incidents, puis retour à l’état précédent': async ({ p }) => {
     const r = await p.ev(async () => {
       const { INCIDENTS } = await import('/jeu3d/src/noyau/dialogues/index.js'), o = { joues: new Set(), fautes: [], total: INCIDENTS.length };
-      for (const n of [-3, -2, -1]) for (const { id, niveaux } of INCIDENTS) {
+      for (const n of [-3, -2, -1, 0]) for (const { id, niveaux } of INCIDENTS) {
         __jeu.demarrer(7, n); __jeu.etat.evenementsTires.length = 0; __jeu.incidents(false); __jeu.figerPhilippe(true); __jeu.avancer(1);
         const lire = () => JSON.stringify([__jeu.etat.lumieres, Object.keys(__jeu.donnees.mobiles).map((m) => __jeu.collisions.etatObstacle(m)), __jeu.etat.torche.panne > 0, __jeu.etat.incident]);
         const avant = lire(), ok = __jeu.forcerIncident(id), attendu = !niveaux || niveaux.includes(n);
@@ -254,7 +254,7 @@ module.exports = {
     return `${t.toFixed(2)} s, puis marche`;
   },
   '6 arrivée de Philippe, hors de vue et annoncée': async ({ p }) => {
-    const delais = { '-3': 40, '-2': 30, '-1': 25 }, vus = [];
+    const delais = { '-3': 40, '-2': 30, '-1': 25, 0: 22 }, vus = [];
     for (const n of NIVEAUX) for (let k = 0; k < 6; k++) {
       await p.partie(7, n); await p.ev((i) => { __jeu.etat.evenementsTires.length = 0; __jeu.incidents(false); const P = Object.values(__jeu.donnees.points), q = P[(i * 11 + 3) % P.length]; __jeu.teleporter(q[0], q[1], i); }, k);
       const t = await p.jusqua("j.philippe.etat !== 'absent'", 60, 1 / 60);
@@ -265,7 +265,7 @@ module.exports = {
       });
       verifier(r.titre && !r.vu && r.d >= 8, `${n} : ${JSON.stringify(r)}`); vus.push(r.d);
     }
-    return `40, 30, 25 s ; annoncé, jamais sous les yeux, à ${Math.min(...vus).toFixed(0)} m au moins`;
+    return `40, 30, 25, 22 s ; annoncé, jamais sous les yeux, à ${Math.min(...vus).toFixed(0)} m au moins`;
   },
   '7+9 repère, poursuit, perd, abandonne': async ({ p }) => {
     await p.partie(7, -3, { calme: true });
@@ -291,15 +291,15 @@ module.exports = {
   },
   '10+12 face à face, silence, fuite possible': async ({ p }) => {
     const bilans = [];
-    // Dans chaque niveau : le long d'une ligne droite de 14 m au moins, Philippe à 7 m derrière.
+    // Dans chaque niveau : le long d'une longue ligne droite, Philippe à 6 m derrière. Le rez-de-chaussée n'en a pas de 21 m.
     for (const n of NIVEAUX) {
       await p.partie(7, n, { calme: true });
-      const lieux = await p.ev(() => {
+      const lieux = await p.ev((min) => {
         const l = [], P = Object.values(__jeu.donnees.points), C = __jeu.collisions;
-        for (const a of P) for (const b of P) { const d = Math.hypot(b[0] - a[0], b[1] - a[1]); if (d > 21 && C.passageLibre(a[0], a[1], b[0], b[1], 0.4)) l.push([a, b]); }
+        for (const a of P) for (const b of P) { const d = Math.hypot(b[0] - a[0], b[1] - a[1]); if (d > min && C.passageLibre(a[0], a[1], b[0], b[1], 0.4)) l.push([a, b]); }
         return l.filter((_, i) => i % Math.ceil(l.length / 3) === 0);
-      });
-      let fuites = 0;
+      }, n ? 21 : 17);
+      verifier(lieux.length, `${n} : aucune ligne droite`); let fuites = 0;
       for (const [a, b] of lieux) {
         await p.partie(7, n, { calme: true });
         await p.ev(([a, b]) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]), x = a[0] + (b[0] - a[0]) * 6 / d, z = a[1] + (b[1] - a[1]) * 6 / d; __jeu.figerPhilippe(false); __jeu.teleporter(x, z, 0); __jeu.placerPhilippe(a[0], a[1], Math.atan2(a[0] - x, a[1] - z), 'poursuite'); }, [a, b]);

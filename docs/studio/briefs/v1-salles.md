@@ -30,7 +30,7 @@ z=20.5+-----------------------------------------+
    - se montrer, le semer dans la boucle du dédale, revenir ;
    - le face à face, aux chances les plus basses du jeu.
    Le chariot renversé en travers du grand couloir l'oblige à passer par le dédale.
-5. Franchir la porte : bilan final.
+5. Franchir la porte : le rez-de-chaussée.
 
 | Trajet minimal en marchant (calcul à la main) | Marche | Actions, attentes | Total |
 |---|---|---|---|
@@ -64,4 +64,4 @@ Référence : `assets/backgrounds/level-01-gym-rooms.png` pour les formes, pas p
 - [ ] S6. L'interphone l'éloigne assez pour qu'un joueur qui marche depuis le bureau pousse la porte et sorte, en passant par la musculation et le dédale.
 - [ ] S7. Un leurre au sifflet depuis (11,8 ; 17,2) le décolle de la porte.
 - [ ] S8. Graines 1 à 20 : 4 événements sur 7, Jacques au plus une fois.
-- [ ] S9. Le bilan final cite la solution de chaque niveau, le temps total et la suite « rez-de-chaussée, à venir ».
+- [ ] S9. Le niveau enchaîne sur le rez-de-chaussée (depuis la V2 ; avant, le bilan final).
