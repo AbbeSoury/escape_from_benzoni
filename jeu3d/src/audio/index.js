@@ -9,9 +9,14 @@ import { AMBIANCES, AMBIANCE_DEFAUT, PAS, ABSORPTION, TENUES, TENUE_DEFAUT, MOTE
 const RECETTES = { ...SONS, ...SONS_NIVEAUX };
 const MUSIQUE = new URL('../../../assets/audio/music/Room_Without_Keys.mp3', import.meta.url).href;
 
-// [volume, coupure du filtre en Hz, fondu en s]. Le thème n'entre qu'en poursuite, et très sourd au bilan.
-const MUSIQUES = { poursuite: [0.3, 14000, 0.35], victoire: [0.16, 260, 4], silence: [0, 300, 0.6] };
-const MUSIQUE_VIF = [12, 156]; // s
+// [volume, coupure du filtre en Hz, fondu en s]. Le thème rôde pendant toute la partie, se retire quand
+// Philippe se méfie, éclate en poursuite et reste sourd au bilan.
+const MUSIQUES = {
+  absent: [0.18, 1000, 2.5], ronde: [0.18, 1000, 2.5], soupcon: [0.02, 300, 0.5], face: [0.18, 900, 0.3],
+  poursuite: [0.3, 14000, 0.35], recherche: [0.07, 500, 1.2], etourdi: [0.18, 1100, 0.5],
+  victoire: [0.16, 260, 4], silence: [0, 300, 0.6],
+};
+const MUSIQUE_VIF = [12, 164]; // s : le début et la fin du morceau sont presque muets, la boucle les saute
 
 // Ambiance selon ce que fait Philippe. Plus il compte, moins le lieu parle.
 const CREUX = { absent: 1, ronde: 1, soupcon: 0.2, recherche: 0.45, poursuite: 0.3, face: 0.35, charge: 0.3, etourdi: 0.6 };
@@ -207,16 +212,19 @@ export function creerAudio(contexte) {
     }
   }
 
-  const themeVoulu = () => partie.fin === 'victoire' || (partie.active && partie.tension === 'poursuite');
+  const themeVoulu = () => partie.fin === 'victoire' || partie.active;
 
   function jouerMusique() {
     if (!g?.element || g.element.error || partie.pause || document.hidden) return;
     if (!themeVoulu()) return;
     if (!g.element.src || !g.element.paused) return;
-    // Les douze premières secondes et la fin sont presque muettes : une poursuite entre dans le vif.
+    bouclerMusique();
+    g.element.play().catch((e) => { if (e.name !== 'AbortError') avertir(e); });
+  }
+
+  function bouclerMusique() {
     const { currentTime } = g.element;
     if (currentTime < MUSIQUE_VIF[0] || currentTime > MUSIQUE_VIF[1]) g.element.currentTime = MUSIQUE_VIF[0];
-    g.element.play().catch((e) => { if (e.name !== 'AbortError') avertir(e); });
   }
 
   const suspendu = () => !g || partie.pause || document.hidden
@@ -364,11 +372,21 @@ export function creerAudio(contexte) {
 
   // ---------------------------------------------------------------- mélange
 
-  function reglerMusique() {
+  // Part du thème qui reste audible : il monte avec le stress et se tait quand il faut tendre l'oreille.
+  function facteurMusique() {
+    if (!partie.active || partie.tension === 'poursuite') return 1;
+    if (partie.incident?.id === 'silence' || partie.philippeEcoute || partie.fouille) return 0;
+    return (0.8 + 0.6 * (contexte.etat?.stress ?? 0) / 100) * (partie.baisse > 0 ? 0.4 : 1);
+  }
+
+  function reglerMusique(duree) {
     if (!g?.gainMusique) return;
-    const [volume, coupure, fondu] = MUSIQUES[themeVoulu() ? partie.fin ?? 'poursuite' : 'silence'];
-    if (volume) jouerMusique(); else taireMusique();
-    vers(g.gainMusique.gain, volume, fondu);
+    const voulu = themeVoulu();
+    const [volume, coupure, transition] = MUSIQUES[voulu ? partie.fin ?? partie.tension : 'silence'] ?? MUSIQUES.ronde;
+    const fondu = duree ?? transition;
+    partie.musique = facteurMusique();
+    if (voulu) jouerMusique(); else taireMusique();
+    vers(g.gainMusique.gain, volume * partie.musique, fondu);
     vers(g.filtreMusique.frequency, coupure, fondu);
   }
 
@@ -910,6 +928,7 @@ export function creerAudio(contexte) {
       partie.vitesse = Math.abs(ecart) <= pas ? partie.vitesseVisee : partie.vitesse + Math.sign(ecart) * pas;
       g.element.playbackRate = partie.vitesse;
     }
+    if (g.element && !g.element.paused) bouclerMusique();
     programmerRythmes();
     programmerLointains(dt);
 
@@ -922,6 +941,8 @@ export function creerAudio(contexte) {
     partie.ecoute -= dtReel;
     if (partie.ecoute > 0) return;
     partie.ecoute = CADENCE_ECOUTE;
+    const theme = facteurMusique();
+    if (Math.abs(theme - (partie.musique ?? theme)) > 0.05) reglerMusique(theme < partie.musique ? 0.3 : 2);
     const ici = zoneDe(oreille());
     if (ici && ici !== partie.zone) { partie.zone = ici; reglerAmbiance(0.8); }
     else if (Math.abs(facteurAmbiance() - partie.facteur) > 0.06) reglerAmbiance(0.8);

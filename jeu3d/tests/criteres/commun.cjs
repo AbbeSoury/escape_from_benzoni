@@ -140,6 +140,26 @@ module.exports = {
     }
     return bilans.join(' ; ') + ' en 4 min';
   },
+  'musique présente pendant toute la partie': async ({ neuve }) => {
+    const p = await neuve({ init: () => { const A = window.Audio; window.Audio = function (...x) { return (window.__theme = new A(...x)); }; } });
+    await p.entrer(); await p.geler(false); await p.ev(() => { __jeu.incidents(false); __jeu.figerPhilippe(true); __jeu.etat.evenementsTires.length = 0; });
+    // Attend que le volume réel du thème arrive dans la fourchette, morceau en marche.
+    const attendre = (quoi, min, max) => p.page.waitForFunction(([a, b]) => { const m = __jeu.mesures(); return m.musique && m.volumeMusique >= a && m.volumeMusique <= b; }, [min, max], { polling: 100, timeout: 20000 })
+      .catch(async () => { throw new Error(`${quoi} : ${JSON.stringify(await p.ev(() => { const m = __jeu.mesures(); return [m.musique, m.volumeMusique]; }))}`); });
+    const etat = (vers) => p.ev((v) => __jeu.bus.emit('philippe:etat', { de: 'ronde', vers: v }), vers);
+    for (const n of NIVEAUX) {
+      if (n !== -3) await p.ev((x) => { __jeu.allerNiveau(x); __jeu.incidents(false); __jeu.figerPhilippe(true); }, n);
+      await attendre(`${n} calme`, 0.13, 0.27);
+    }
+    await etat('soupcon'); await attendre('soupçon', 0, 0.03);
+    await etat('poursuite'); await attendre('poursuite', 0.29, 0.31);
+    await etat('ronde'); await attendre('retour au calme', 0.13, 0.27);
+    await p.ev(() => { window.__theme.currentTime = 170; });
+    await p.page.waitForFunction(() => window.__theme.currentTime >= 12 && window.__theme.currentTime < 30, null, { timeout: 10000 });
+    await p.ev(() => __jeu.recommencer()); await attendre('niveau recommencé', 0.13, 0.27);
+    verifier(!p.defauts.length, p.defauts.join(' | '));
+    return 'aux trois niveaux, retirée au soupçon, ouverte en poursuite, bouclée sans trou, reprise après un nouvel essai';
+  },
   'C16 accroupi, immobile, dans le noir à 3 m': async ({ p }) => {
     await p.partie(7, -3, { calme: true });
     await p.ev(() => { __jeu.torche(false); __jeu.teleporter(31, 10.5, 0); });
