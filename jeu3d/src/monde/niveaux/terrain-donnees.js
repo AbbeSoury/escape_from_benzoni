@@ -164,7 +164,7 @@ export const TERRAIN = {
       { si: ['!drapeau:chaine', 'objet:pince'], invite: 'Tenir E : couper la chaîne', tenir: 10, tenirPar: ['force', -0.6], bruit: [6, 1],
         effets: [['perdre', 'pince'], ['drapeau', 'chaine']] },
       { si: ['drapeau:chaine', 'drapeau:coffret-gradins', 'drapeau:coffret-couloir', '!drapeau:porte'], invite: 'Appuyer sur le bouton',
-        effets: [['drapeau', 'porte'], ['solution', 'courant'], ['moteur', 'porte'], ['annonce', 'porte'], ['philippe-alerte']] },
+        effets: [['drapeau', 'porte'], ['solution', 'courant'], ['moteur', 'porte'], ['annonce', 'porte']] },
       { si: ['drapeau:chaine', 'objet:manivelle-montee', '!drapeau:porte'], invite: 'Tenir E : tourner la manivelle', tenir: 60, tenirPar: ['force', -4], bruit: [6, 1], animation: 'manivelle',
         effets: [['drapeau', 'porte'], ['solution', 'manivelle'], ['obstacle', 'porte-coupe-feu', 'ouverte', 3], ['bruit', 16], ['annonce', 'porte'], ['philippe-alerte']] },
     ], refus: [
@@ -237,7 +237,7 @@ export const TERRAIN = {
 
   // position : ce que l'on vise ; dedans : place du joueur ; sortie : où il ressort ; yaw : regard de l'intérieur
   cachettes: [
-    { id: 'armoire-passage', nom: 'l’armoire',  position: [20.9, 1.2, -1.65],  dedans: [20.9, -2],    sortie: [20.9, -1.1],  yaw: Math.PI },
+    { id: 'armoire-passage', nom: 'l’armoire',  position: [20.9, 1.2, -1.65],  dedans: [20.9, -2],    sortie: [20.9, -1.1],  yaw: Math.PI + 0.9 },
     { id: 'casier-couloir',  nom: 'le casier',  position: [47.35, 1.2, 10.65], dedans: [47.35, 10.1], sortie: [47.35, 11.3], yaw: Math.PI },
   ],
   vapeurs: [],

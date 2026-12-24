@@ -60,8 +60,8 @@ export const REGLAGES = {
   stress: {
     max: 100, entree: 25, // valeur maximale gardée au changement de niveau
     parSangFroid: 0.06, // hausses réduites par point au-dessus de 5
-    noirSansLampe: 1.2, noirLampe: 0.2, philippe: 2.5, poursuite: 5, eclaire: -3, cache: -2, // par s
-    distancePhilippe: 10, distanceCache: 6, // m
+    noirSansLampe: 1.2, noirLampe: 0.2, philippe: 2.5, poursuite: 5, eclaire: -3, cache: -4, // par s
+    distancePhilippe: 10, distanceCache: 0, // m
     seuils: [30, 40, 70, 90], recul: 3, // le seuil se quitte un peu plus bas qu'il ne s'atteint
     souffle: 70, souffleDelai: 2.5, souffleMin: 3, souffleMax: 7, // s, rayon en m
   },

@@ -294,7 +294,7 @@ export const SALLES = {
   },
 
   cachettes: [
-    { id: 'placard-nord',  nom: 'le placard',            position: [30.8, 1.2, 7.85],  dedans: [30.8, 8.2],  sortie: [30.8, 7.35], yaw: 0 },
+    { id: 'placard-nord',  nom: 'le placard',            position: [30.8, 1.2, 7.85],  dedans: [30.8, 8.2],  sortie: [30.8, 7.35], yaw: 0.9 },
     { id: 'cage-a',        nom: 'la cage à tapis',       position: [3, 1.2, 14.05],    dedans: [3, 13.5],    sortie: [3, 14.7],    yaw: Math.PI },
     { id: 'cage-b',        nom: 'la cage à tapis',       position: [13, 1.2, 15.55],   dedans: [13, 16],     sortie: [13, 14.9],   yaw: 0 },
     { id: 'armoire-muscu', nom: 'l’armoire à disques',   position: [6.3, 1.2, 10.15],  dedans: [6.3, 10.6],  sortie: [6.3, 9.7],   yaw: 0 },

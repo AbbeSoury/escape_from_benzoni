@@ -94,6 +94,7 @@ export function creerObjectifs(contexte) {
   }
 
   function reinitialiser() {
+    fermerSaisie(); // rend la souris si un code était ouvert
     const { donnees } = contexte;
     interactions.length = aReperer.length = 0;
     for (const id in utilites) delete utilites[id];

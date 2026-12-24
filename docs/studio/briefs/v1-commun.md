@@ -188,7 +188,7 @@ Cause `lampe` s'il repère le joueur à plus de 12 m. La proximité de 1,2 m tie
 | Philippe à moins de 10 m | +2,5 |
 | Poursuite | +5 |
 | Éclairé (`lumiere.en` ≥ 0,5), hors poursuite | −3 |
-| Caché, Philippe à plus de 6 m | −2 |
+| Caché, même Philippe tout près | −4 |
 | Sinon, aucun danger depuis 10 s | −0,5 |
 
 Effets : dès 30, champ assombri sur les bords ; dès 40, battements ; dès 70, souffle audible, bruit de 3 à 7 m toutes les 2,5 s (source `souffle`), même accroupi ou caché ; dès 90, la lampe tremble. Le stress ne fait jamais perdre à lui seul. Affichage : aucun chiffre, un filet qui bat près de la jauge de souffle. Avec « Réduire les effets » : bord assombri fixe.

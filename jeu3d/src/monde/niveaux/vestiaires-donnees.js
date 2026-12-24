@@ -253,7 +253,7 @@ export const VESTIAIRES = {
     ], refus: [[['!drapeau:treuil'], 'Relais de l’ascenseur. Il retombe aussitôt : le treuil ne répond pas.']] },
     { id: 'ascenseur', type: 'action', position: [0.05, 1.2, 24.35], angle: 45, vue: 9, cas: [
       { si: ['drapeau:relais', 'objet:badge', '!drapeau:porte'], invite: 'Passer le badge',
-        effets: [['drapeau', 'porte'], ['solution', 'ascenseur'], ['moteur', 'ascenseur'], ['annonce', 'ascenseur'], ['philippe-alerte']] },
+        effets: [['drapeau', 'porte'], ['solution', 'ascenseur'], ['moteur', 'ascenseur'], ['annonce', 'ascenseur']] },
     ], refus: [
       [['drapeau:relais', '!drapeau:porte'], 'Le lecteur attend un badge.'],
       [['!drapeau:porte'], 'L’ascenseur de service. Le voyant clignote, puis renonce. Pas de treuil, pas de cabine.'],
