@@ -112,7 +112,7 @@ function verifierPlan(donnees) {
       }
     }
     for (const id in points) if (!vus.has(id)) erreurs.push(`Point ${id} isolé ${nom}`);
-    if (ouverts.length - Object.keys(points).length + 1 < 2) erreurs.push(`Moins de deux cycles ${nom}`);
+    if (!donnees.prologue && ouverts.length - Object.keys(points).length + 1 < 2) erreurs.push(`Moins de deux cycles ${nom}`);
   }
 
   const boites = boitesDe({}), lieux = [];

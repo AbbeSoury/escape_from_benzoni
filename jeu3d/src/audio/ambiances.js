@@ -1,6 +1,18 @@
 // Ce qui s'entend à chaque niveau. Données pures : aucun nœud audio ici.
 // repere : id d'un obstacle, 'vapeur:<id>' ou 'ilot:<zone>' (première veilleuse de la zone).
 export const AMBIANCES = {
+  prologue: { // un club après la fermeture, puis ce qu'il y a derrière
+    arrivee: 40, coupure: 0.9, volume: 0.8,
+    foyers: [
+      { boucle: 'ballast', repere: 'ilot:couloir', gain: 0.35, portee: 2.5, electrique: true },
+      { boucle: 'froid',   repere: 'table-carnet', gain: 0.3,  portee: 2,   electrique: true },
+    ],
+    lointains: [
+      { son: 'ticTac',     repere: 'bureau-coach', chaque: [6, 6.1],  gain: 0.7 },
+      { son: 'tinte',      repere: 'places',       chaque: [11, 24],  gain: 0.5 },
+      { son: 'grondement', loin: 24,               chaque: [30, 60],  gain: 1, creux: true },
+    ],
+  },
   terrain: { // salle vide, ballasts, bois qui travaille
     arrivee: 40, coupure: 0.8, volume: 1.05,
     foyers: [
@@ -77,8 +89,10 @@ export const TENUES = {
   'porte-escalier': ['serrure', 'verrou'], treuil: ['rouages'], 'casier-14': ['tole', 'casierClaque'],
   'porte-sortie': ['pousse', 'verrou'], interphone: ['bipCourt'],
   'tableau-rideau': ['rouages', 'disjoncteur'], lecteur: ['bipCourt', 'codeAccepte'], 'porte-quai': ['pousse', 'chaineTombe'], portail: ['bipCourt', 'verrou'],
+  armoire: ['pousse', 'arretMoteur'],
   chronometre: ['chronometre', 'arretMoteur'], standard: ['bipCourt', 'decroche'],
 };
 export const TENUE_DEFAUT = ['bricole'];
 
-export const MOTEURS = { porte: 'treuil', trempage: 'bouillon', ascenseur: 'cable', verrou: 'magnetique', rideau: 'treuil', portail: 'cable' };
+export const MOTEURS = { porte: 'treuil', trempage: 'bouillon', ascenseur: 'cable', verrou: 'magnetique', rideau: 'treuil', portail: 'cable',
+  'bande-1': 'verre', 'bande-2': 'verre', 'bande-3': 'verre', noir: 'verre', issue: 'verre' };

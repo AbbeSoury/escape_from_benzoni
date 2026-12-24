@@ -7,7 +7,7 @@ module.exports = {
     const p = await neuve({ url: '/jeu3d/?niveau=-2' });
     const texte = await p.page.locator('.accueil').innerText();
     verifier(/Valentin/.test(texte) && /27 ans/.test(texte) && /entièrement fictifs/.test(texte), 'Fiche ou mention de fiction absente');
-    await p.page.locator('button:visible', { hasText: 'Entrer dans le gymnase' }).click();
+    await p.page.locator('button:visible', { hasText: 'Passer l’intro' }).click();
     await p.page.waitForFunction(() => document.pointerLockElement && /couloir est de l’autre côté du terrain/.test(document.querySelector('.hud-objectif').innerText));
     verifier(!await p.ev(() => '__jeu' in window), '__jeu exposé sans ?debug=1');
     verifier(!p.defauts.length, p.defauts.join(' | '));
@@ -420,7 +420,7 @@ module.exports = {
   },
   'verrou de souris refusé': async ({ neuve }) => {
     const p = await neuve({ init: () => { delete Element.prototype.requestPointerLock; } });
-    await p.clic('Entrer dans le gymnase'); await p.page.waitForFunction(() => __jeu.etat.phase === 'jeu');
+    await p.clic('Passer l’intro'); await p.page.waitForFunction(() => __jeu.etat.phase === 'jeu');
     await p.page.mouse.move(100, 200); const a = await p.ev(() => __jeu.joueur.yaw);
     await p.page.mouse.move(400, 200, { steps: 5 }); await p.page.waitForFunction((y) => Math.abs(__jeu.joueur.yaw - y) > 0.4, a, { timeout: 10000 });
     await p.page.keyboard.down('KeyW'); await p.page.waitForFunction(() => Math.hypot(__jeu.joueur.position.x - 5, __jeu.joueur.position.z - 17) > 0.5, null, { timeout: 10000 }); await p.page.keyboard.up('KeyW');

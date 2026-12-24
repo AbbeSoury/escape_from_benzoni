@@ -1,13 +1,14 @@
 // Le monde : charge le décor du niveau en cours, le fait vivre et le libère.
-// Les trois constructeurs n'apportent que des formes ; tout le reste est dans socle.js.
+// Les constructeurs n'apportent que des formes ; tout le reste est dans socle.js.
 import { creerMatieres } from './materiaux.js';
 import { creerSocle } from './socle.js';
+import { creerDecorPrologue } from './decors/prologue.js';
 import { creerDecorTerrain } from './decors/terrain.js';
 import { creerDecorVestiaires } from './decors/vestiaires.js';
 import { creerDecorSalles } from './decors/salles.js';
 import { creerDecorHall } from './decors/hall.js';
 
-const CONSTRUCTEURS = { terrain: creerDecorTerrain, vestiaires: creerDecorVestiaires, salles: creerDecorSalles, hall: creerDecorHall };
+const CONSTRUCTEURS = { prologue: creerDecorPrologue, terrain: creerDecorTerrain, vestiaires: creerDecorVestiaires, salles: creerDecorSalles, hall: creerDecorHall };
 
 export function creerMonde(contexte) {
   const { bus, rendu } = contexte;

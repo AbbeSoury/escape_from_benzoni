@@ -58,7 +58,7 @@ export function creerEcrans(contexte) {
     el('div', 'affiche',
       el('header', '', el('h1', '', T.accueil.titre), el('p', 'niveau', T.accueil.sousTitre)),
       commandes(),
-      el('div', 'boutons', bouton(T.boutons.entrer, () => contexte.commencer(), 'principal'), boutonOptions(optionsAccueil)),
+      el('div', 'boutons', bouton(T.boutons.entrer, () => contexte.commencer({ intro: true }), 'principal'), bouton(T.boutons.passer, () => contexte.commencer()), boutonOptions(optionsAccueil)),
       optionsAccueil,
       el('p', 'mention', T.accueil.mention)),
     el('div', 'fiche',
@@ -146,7 +146,7 @@ export function creerEcrans(contexte) {
       const { titre, texte } = T.interludes[niveau];
       interTitre.textContent = titre;
       interTexte.textContent = typo(texte);
-      interBilan.textContent = typo(bilanCourt(court));
+      interBilan.textContent = court ? typo(bilanCourt(court)) : '';
       montrer('interlude');
     },
     init() {

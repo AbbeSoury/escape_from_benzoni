@@ -201,7 +201,7 @@ export const SALLES = {
       effets: [['drapeau', 'note'], ['indice', 'fusible-alarme'], ['indice', 'cisaille'], ['indice', 'gants'],
         ['dire', 'Plan d’évacuation. Au dos, au feutre : « Clavier de secours : l’année de notre seule victoire. »']] },
     { id: 'photo-1978', type: 'lire', position: [24.35, 1.5, 2.6], invite: 'Regarder la photo',
-      texte: 'FINALE DÉPARTEMENTALE DE HANDBALL, 1978. Notre seule victoire. Onze joueurs sourient. Philippe, non : « On aurait pu faire mieux. »' },
+      texte: 'FINALE DÉPARTEMENTALE DE HANDBALL, 1978. Notre seule victoire. Onze joueurs sourient. Au dos, onze prénoms. Et onze croix rouges, plus récentes.' },
 
     // Solution 1 : rallumer le clavier. Bruyant, éclairé.
     // Solution 2 : couper tout. Silencieux, noir.

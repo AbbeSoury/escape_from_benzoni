@@ -4,7 +4,7 @@ export const REGLAGES = {
 
   objetsPersistants: ['sifflet', 'gourde', 'baskets', 'badge'], // gardés d'un niveau à l'autre
   // Par niveau : arrivée de Philippe (s) et vitesse de poursuite (m/s).
-  niveaux: { '-3': { arrivee: 40, poursuite: 3.4 }, '-2': { arrivee: 30, poursuite: 3.5 }, '-1': { arrivee: 25, poursuite: 3.6 }, '0': { arrivee: 22, poursuite: 3.7 } },
+  niveaux: { intro: { arrivee: Infinity, poursuite: 3.4 }, '-3': { arrivee: 40, poursuite: 3.4 }, '-2': { arrivee: 30, poursuite: 3.5 }, '-1': { arrivee: 25, poursuite: 3.6 }, '0': { arrivee: 22, poursuite: 3.7 } },
   interlude: { duree: 6, passable: 1.5, imagesNoires: 3 }, // s, s, images affichées avant le chargement
 
   joueur: {

@@ -4,7 +4,7 @@ const CAUSE_VU = 'Il t’a vu, et tu n’as pas cassé sa ligne de vue à temps.
 
 export const TEXTES_V1 = {
   accueil: { sousTitre: 'Trois niveaux sous terre, une porte au-dessus' },
-  boutons: { recommencer: 'Recommencer ce niveau', nouvelle: 'Nouvelle partie' },
+  boutons: { passer: 'Passer l’intro', recommencer: 'Recommencer ce niveau', nouvelle: 'Nouvelle partie' },
   options: { reduireEffets: 'Réduire les effets (vacillements, secousses, grain, coupures brusques)' },
   commandes: [
     ['Regarder', 'Souris'], ['Bouger', 'ZQSD ou flèches'], ['Courir', 'Maj'], ['S’accroupir', 'C'],
@@ -35,7 +35,7 @@ export const TEXTES_V1 = {
   },
   code: { titre: 'COMPOSE LE CODE', aide: '0 à 9, Retour arrière, Entrée. Échap ou E : renoncer.' },
   interludes: { // affichés entre deux niveaux
-    '-3': { titre: 'NIVEAU -3', texte: 'Gymnase municipal, fermé au public. Pas à toi.' },
+    '-3': { titre: 'NIVEAU -3', texte: 'Onze avant toi. Il a fermé derrière lui. Il ne reste qu’à monter.' },
     '-2': { titre: 'NIVEAU -2', texte: 'Trente-deux marches. En bas, quelqu’un compte les tiennes.' },
     '-1': { titre: 'NIVEAU -1', texte: 'Tu montes. La lumière, non.' },
     '0': { titre: 'REZ-DE-CHAUSSÉE', texte: 'Dernière volée de marches. Derrière un mur, quelque part, un oiseau.' },
@@ -43,7 +43,7 @@ export const TEXTES_V1 = {
   bilanCourt: '{titre} : {temps}. {stat}', // {stat} : meilleure progression, ex. « Sang-froid +2 », ou « Tu es entier. »
   gameover: {
     titre: 'PHILIPPE T’A RATTRAPÉ',
-    texte: 'Il ne crie pas. Il remet le chronomètre à zéro. « On reprend. »',
+    texte: 'Il ne crie pas. Il ouvre son carnet, écrit la date en face du numéro douze, et arrête le chronomètre. « Au suivant. »',
     causes: {
       vu: CAUSE_VU, proximite: CAUSE_VU, rencontre: CAUSE_VU, apercu: CAUSE_VU,
       lampe: 'Il a vu ta lampe de loin. Éteins-la quand elle faiblit.',
@@ -65,18 +65,18 @@ export const TEXTES_V1 = {
     liste: {
       'grande-porte': { titre: 'LE JOUR', textes: [
         'La porte se referme derrière toi. Il fait six heures, il fait orange, il fait froid. C’est magnifique.',
-        'Philippe s’arrête au paillasson. Il pose la main sur la vitre. Il ne sort pas : il n’a pas de billet de sortie.',
-        'Tu marches jusqu’à l’arrêt de bus. Personne ne compte tes pas. Au dixième, tu t’en aperçois.',
+        'À la cabine du coin, tu racontes tout : l’armoire, les onze places, le carnet. Un long silence au bout du fil. « Ne bougez pas. On arrive. » Cette fois, la phrase te plaît.',
+        'Philippe s’arrête au paillasson. Derrière la vitre, il barre une ligne de son carnet, très lentement. Numéro douze : absent.',
       ] },
       'parking': { titre: 'LA RUE', textes: [
         'Le portail retombe. Une rue, des poubelles, un chat. Le chat te regarde comme quelqu’un de normal.',
-        'Derrière la tôle, un moteur tousse. La voiture de Philippe n’a pas roulé depuis 1978. Elle ne roulera pas ce matin.',
-        'Tu gardes la télécommande dans la main. Au troisième carrefour, tu la jettes. Au quatrième, tu cours, mais pour rire.',
+        'Derrière la tôle, un moteur tousse. La voiture de Philippe n’a pas roulé depuis 1978. Elle ne roulera pas ce matin non plus.',
+        'Au troisième carrefour, un commissariat. Tu poses la télécommande sur le comptoir. « C’est pour signaler onze disparitions. Et une qui a raté. »',
       ] },
       'chrono': { titre: 'LE TEMPS LIBRE', textes: [
         'Tu sors sans courir. Derrière toi, plus de tic-tac. Le gymnase a l’air d’un gymnase.',
-        'Philippe est assis sur les marches, à l’intérieur, le bloc fermé sur les genoux. « Alors c’est fini ? » « C’est fini. »',
-        'Il réfléchit longtemps. Puis il demande à quelle heure ouvre la boulangerie. Jacques, au loin, crie qu’il a GAGNÉ.',
+        'Philippe est assis sur les marches, à l’intérieur. Il te tend le carnet. « Alors c’est fini ? » « C’est fini. » Il demande s’il faut signer quelque part. Il y aura beaucoup d’endroits où signer.',
+        'Quand les sirènes arrivent, il a déjà les mains en avant, bien droites, bien placées. Jacques, au loin, crie qu’il a GAGNÉ.',
       ] },
     },
   },
@@ -89,12 +89,13 @@ export const REPLIQUES_V1 = {
     '« Une. Deux. Une. Deux. Il en manque un. »',
     '« J’ai tout mon temps. C’est moi qui tiens le chronomètre. »',
     '« Je connais ton pas, Valentin. Il traîne du gauche. »',
-    '« Tu n’es pas perdu. Tu es à l’entraînement. »',
+    '« Tu n’es pas perdu. Tu es le douzième. »',
+    '« Roger courait mieux que toi. Je l’ai rattrapé quand même. »',
   ],
   'soupcon': ['« … »', '« Ça, c’était une semelle. »', '« Encore un pas. Vas-y. »', '« Jacques ? Non. Trop discret. »'],
-  'poursuite': ['« Te voilà. »', '« VALENTIN. »', '« Cours. C’est l’exercice. »'],
+  'poursuite': ['« Te voilà. »', '« VALENTIN. »', '« Cours. Ils courent tous. »'],
   'recherche': ['« Je t’entends ne pas respirer. »', '« On va arrêter de jouer. »', '« Il n’y a qu’une sortie. Je sais laquelle. »'],
-  'abandon': ['« Bon. Je note : absent. »', '« Je repasserai. Je repasse toujours. »'],
+  'abandon': ['« Bon. Je note : en retard. »', '« Je repasserai. Pour les onze autres aussi, j’ai dû repasser. »'],
   'etourdi': ['« Pause technique. J’ai dit TECHNIQUE. »'],
   'fouille': ['« Celui-là est mal fermé. »','« Toc. Toc. »'],
   'lumiere': ['« On économise. »'], // quand il coupe une zone

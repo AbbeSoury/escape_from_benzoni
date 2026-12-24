@@ -7,7 +7,7 @@ export const FACE_A_FACE = {
   repliques: [
     '« Trente-deux casiers. J’en ai ouvert trente et un. »',
     '« Tu as une fiche à ton nom, ici. Je l’ai remplie. Jusqu’en 1994. »',
-    '« L’échauffement est terminé. »',
+    '« Les autres s’étaient arrêtés avant. Tu tiens le record du club. »',
   ],
   choix: [
     { id: 'battre', libelle: 'Se battre', carac: 'force', base: 30,
@@ -97,15 +97,15 @@ export const EVENEMENTS = {
 
   'registre': {
     titre: 'LE TABLEAU DE PRÉSENCE',
-    recit: 'Un tableau d’appel couvre le mur. Vingt noms, vingt croix rouges. Dernière ligne : « VALENTIN », et une case vide.',
+    recit: 'Un tableau d’appel couvre le mur. Onze noms, onze croix rouges. Dernière ligne : « VALENTIN », et une case vide.',
     replique: 'La craie est posée sur le rebord. Elle est encore tiède.',
     choix: [
       { libelle: 'Écrire « ABSENT »', carac: 'sangFroid', base: 50,
         ok: { texte: 'Absent. Au loin, les pas s’arrêtent. « Absent ? » Il change d’aile.', effets: [['philippe-leurre', 'I1', 15], ['stat', 'sangFroid', 1]] },
         ko: { texte: 'Tu écris « ABSENT ». La craie crie chaque lettre.', effets: [['bruit', 15]] } },
-      { libelle: 'Effacer les vingt noms', carac: 'endurance', base: 50,
-        ok: { texte: 'Vingt noms en vingt secondes. Dans le bâtiment, quelque chose se détend. Toi aussi.', effets: [['stat', 'endurance', 2], ['souffle', 100]] },
-        ko: { texte: 'Dessous, il y avait vingt autres noms. Tu connais l’écriture. C’est la même.', effets: [['stress', 20], ['souffle', -40]] } },
+      { libelle: 'Effacer les onze noms', carac: 'endurance', base: 50,
+        ok: { texte: 'Onze noms en onze secondes. Dans le bâtiment, quelque chose se détend. Toi aussi.', effets: [['stat', 'endurance', 2], ['souffle', 100]] },
+        ko: { texte: 'Les onze noms reviennent, un par un, dans le même ordre. L’ardoise a l’habitude.', effets: [['stress', 20], ['souffle', -40]] } },
       { libelle: 'Souffler la craie de tes doigts', ok: { texte: 'Tu n’as rien écrit. C’est ta première bonne note.', effets: SOUFFLER } },
     ],
     expire: { texte: 'Quand tu regardes de nouveau, la case est cochée.', effets: [['stress', 20]] },
@@ -150,7 +150,7 @@ export const EVENEMENTS = {
 
 export const REPLIQUES = {
   'debut': ['« Tu as pris l’escalier. Moi aussi. »'],
-  'programme': ['« Les vestiaires ferment à vingt-deux heures. Il est vingt-deux heures depuis longtemps. »'],
+  'programme': ['« Les vestiaires ferment à vingt-deux heures. Yvon ne le savait pas. Il est toujours là. »'],
   'arrivee': ['« J’ai compté les casiers. Il y en a un qui respire. »'],
   'ascenseur': ['« L’ascenseur. Bien. J’adore attendre les gens à l’arrivée. »'],
   'recherche': ['« Un casier. Puis l’autre. J’ai la nuit. »', '« Je t’entends ne pas respirer. »', '« Tu es dans la rangée du milieu. Ou pas. Ça me va. »'],
