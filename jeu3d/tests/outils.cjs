@@ -123,8 +123,8 @@ async function ouvrir(nav, base, { url = '/jeu3d/?debug=1&graine=7&qualite=haute
     etat: () => ev(() => ({ phase: __jeu.etat.phase, niveau: __jeu.etat.niveau, philippe: __jeu.philippe.etat, cause: __jeu.philippe.cause, temps: __jeu.etat.temps, dialogue: __jeu.dialogues.courant?.id || null, restant: __jeu.dialogues.courant?.restant, x: __jeu.philippe.position.x, z: __jeu.philippe.position.z, allure: __jeu.joueur.allure, objets: __jeu.etat.objets.slice() })),
     // Événements du bus depuis le dernier chargement de niveau.
     evenements: (nom) => ev((n) => { const j = __jeu.journal, d = j.map((e) => e.nom).lastIndexOf('niveau:pret'); return j.slice(d + 1).filter((e) => !n || e.nom === n); }, nom),
-    async capture(nom, images = 4) { // laisse peindre quelques vraies images, sans faire avancer le jeu
-      await ev(async (n) => { const e = __jeu.etat, ph = e.phase; const g = window.__gel; if (ph === 'jeu') e.phase = 'image'; window.__geler(false); for (let i = 0; i < n; i++) await window.__image(); window.__geler(g); if (ph === 'jeu') e.phase = ph; }, images);
+    async capture(nom, images = 6) { // peint sans faire avancer le jeu ; la dernière image reste à l'écran
+      await ev((n) => new Promise((ok) => { const g = window.__gel; window.__gel = false; requestAnimationFrame(() => { window.__gel = g; for (let i = 0; i < n; i++) __jeu.contexte.rendu.rendre(0.1); window.__image().then(ok); }); }), images);
       await page.screenshot({ path: path.join(CAPTURES, nom + '.png') });
     },
     // Le pilote joue un niveau avec le vrai clavier. Renvoie son bilan.

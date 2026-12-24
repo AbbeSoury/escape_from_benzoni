@@ -67,7 +67,6 @@
   // Durée du meilleur ordre possible en marchant, sans Philippe ni événement (C9).
   function tempsMinimal(solution) {
     const { donnees: d, joueur } = __jeu, memo = {};
-    const action = (id, k) => { const i = d.interactions.find((x) => x.id === id); return i.cas[k].tenir || 0; };
     const N = { // tâche : [lieu, durée, prérequis]
       courant: { p: ['pince', 0], f: ['fusible', 0], g: ['fusible-2', 0], d: ['disjoncteur', 4, 'fg'], a: ['coffret-gradins', 5, 'd'], b: ['coffret-couloir', 5, 'd'], c: ['porte', 10, 'p'], z: ['porte', d.moteurs.porte?.duree, 'abc'] },
       manivelle: { p: ['pince', 0], m: ['manivelle', 0], e: ['embout', 0], t: ['etau', 12, 'me'], z: ['porte', 70 + 3, 'pt'] },
@@ -89,18 +88,16 @@
         pas(q, faits + k, t + l / 2.4 + N[k][1]);
       }
     })({ x: joueur.position.x, z: joueur.position.z }, '', 0);
-    void action;
     return { temps: mieux, ordre: [...ordre].map((k) => ou[k]) };
   }
 
   // Le pilote. prudent : ce qu'un joueur perçoit (lampe qui faiblit, pas, vue) lui dicte d'éteindre, de se cacher, de contourner.
   // cherche : il ne connaît pas les emplacements et fouille tous les lieux possibles.
-  function creer({ solution, prudent = false, cherche = false, vite = false, via = null, reaction = 0.35, alea = Math.random, ordre = null }) {
+  function creer({ solution, prudent = false, cherche = false, vite = false, reaction = 0.35, alea = Math.random, depuis = null }) {
     const J = __jeu, { joueur: j, philippe: f, navigation: nav, collisions: col, etat: e, dialogues, objectifs } = J;
     const m = (id) => (col.enMouvement(id) ? 'mouvement' : col.etatObstacle(id));
     let etapes = SOLUTIONS[solution].map((x) => ({ ...x, test: new Function('e', 'm', `return ${x.fait}`) }));
-    if (ordre) etapes = ordre.map((k) => etapes[k]);
-    if (via) etapes = via.concat(etapes);
+    if (depuis) etapes = etapes.slice(etapes.findIndex((x) => x.id === depuis));
     if (cherche) { // chaque objet à trouver : ses deux lieux, dans le désordre
       const lieux = [];
       for (const s of etapes) if (s.mode === 'E' && J.donnees.emplacements[s.id]) for (const l of J.donnees.emplacements[s.id]) lieux.push({ ...s, visite: l.position, id: s.id, vraie: l.id === e.emplacements[s.id] });
@@ -111,7 +108,7 @@
     }
     let n = 0, but = null, debutE = -1, tempsPas = -1, tE = -9, attente = 0, dernierD = Infinity, fuiteBut = null, fuiteT = -9, poursuiteT = -1, sansVoir = 0, dansCache = 0, dernier = e.temps, patience = 0, stagne = 0, px = 0, pz = 0;
     const bilan = { fuites: 0, caches: 0, faces: 0, evts: 0, choix: [], tAlerte: -1, tPoursuite: -1, faceDansPoursuite: false, bloque: null };
-    let evitait = false;
+    let evitait = false, dernierEtat = '';
 
     const tourner = (p) => {
       const o = j.position, dx = p.x - o.x, dz = p.z - o.z;
@@ -176,7 +173,8 @@
       if (e.phase !== 'jeu') { faire.fini = true; return faire; }
       const D = f.distanceJoueur(), enVue = vue();
       const conscient = f.etat !== 'absent' && (D <= 14 || (enVue && D < 25));
-      if (f.etat === 'poursuite') { if (poursuiteT < 0) { poursuiteT = e.temps; bilan.fuites++; bilan.tPoursuite = e.temps; bilan.faceDansPoursuite = false; fuiteT = -9; } } else if (f.etat !== 'face') poursuiteT = -1;
+      if (f.etat === 'poursuite') { if (poursuiteT < 0 || dernierEtat !== 'poursuite') { poursuiteT = e.temps; bilan.fuites++; bilan.tPoursuite = e.temps; bilan.faceDansPoursuite = dernierEtat === 'face'; fuiteT = -9; } } else if (f.etat !== 'face') poursuiteT = -1;
+      dernierEtat = f.etat;
       if (conscient) { if (bilan.tAlerte < 0) bilan.tAlerte = e.temps; } else bilan.tAlerte = -1;
       const d = dialogues.courant;
       if (d) {
@@ -195,10 +193,11 @@
         return faire;
       }
       if (e.cache) {
-        dansCache += dt; const eloigne = D > dernierD + 0.005; dernierD = D;
-        attente = eloigne || D > 13 ? attente + dt : 0;
+        dansCache += dt; if (dansCache > 30 && D < 2) bilan.campe = true; const eloigne = D > dernierD + 0.005; dernierD = D;
+        const auPoste = f.enGarde && f.etat === 'ronde'; // il ne bouge plus : c'est le moment
+        attente = eloigne || auPoste || D > 13 ? attente + dt : 0;
         const pret = etapes[n].mode !== 'attendre' || etapes[n].test(e, m);
-        if (e.cache.phase === 'dedans' && pret && f.etat !== 'poursuite' && ((D > 13 && attente > 1) || (D > 8 && attente > 2.5) || (dansCache > 30 && D > 6)) && e.temps - tE > 0.5) { faire.appuis.push('KeyE'); tE = e.temps; attente = 0; }
+        if (e.cache.phase === 'dedans' && pret && f.etat !== 'poursuite' && ((D > 13 && attente > 1) || ((D > 8 || auPoste) && attente > 2.5) || (dansCache > 30 && D > 6) || dansCache > 45) && e.temps - tE > 0.5) { faire.appuis.push('KeyE'); tE = e.temps; attente = 0; }
         return faire;
       }
       // ---- danger
@@ -212,8 +211,8 @@
           if (fuiteBut) marcher(fuiteBut, 'sprint', faire);
           return faire;
         }
-        const garde = f.poste !== null && f.etat === 'ronde';
-        const seuil = garde ? 7 : Math.max(5, 9.5 - patience * 0.1);
+        const garde = f.enGarde && f.etat === 'ronde';
+        const seuil = garde ? (enVue ? 7 : 2.5) : Math.max(5, 9.5 - patience * 0.1);
         if (f.etat !== 'etourdi' && !f.distrait && conscient && (D < seuil || (evitait && D < seuil + 2.5)) && f.etat !== 'poursuite') {
           evitait = true; patience += dt;
           lampe(false, faire);
@@ -227,7 +226,7 @@
         }
         evitait = false; cacheVisee = null; fuiteBut = null;
         if (D > 14) patience = Math.max(0, patience - dt * 0.5);
-        accroupir(false, faire);
+        accroupir(garde && D < 8, faire);
         if (conscient && D < 13) lampe(false, faire); else if (D > 15 || f.etat === 'etourdi') lampe(true, faire);
       }
       // ---- étape en cours
@@ -241,7 +240,7 @@
       if (et.mode === 'sortir') { const p = SORTIES[solution]; marcher({ x: p[0], z: p[1] }, prudent || vite ? 'sprint' : 'marche', faire); return faire; }
       if (et.mode === 'attendre') {
         if (!prudent || e.temps - tempsPas < 0.5) return faire;
-        const c = cachetteProche(25); if (c) { cacheVisee = null; seCacher(c, 'marche', faire); } return faire;
+        const c = cachetteProche(25); lampe(false, faire); if (c) { cacheVisee = null; seCacher(c, j.souffle > 0.3 ? 'sprint' : 'marche', faire); } return faire;
       }
       const p = et.visite || lieu(et.id);
       if (!but || stagne > 1.5) { but = poste(p, j.position, stagne > 1.5 ? 1.1 : 1.45); stagne = 0; if (!but) { bilan.bloque = `aucun poste pour ${et.id}`; faire.fini = true; return faire; } }
