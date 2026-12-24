@@ -26,7 +26,7 @@ export function creerPhilippe(contexte) {
   const dernierVu = { x: 0, z: 0 };
   const ancre = { x: 0, z: 0 }; // pour détecter un blocage
   const essai = { x: 0, z: 0 };
-  const chemin = [], visites = [], candidats = [];
+  const chemin = [], visites = [], candidats = [], essaiChemin = [];
   let etape = 0, sansChemin = true, delaiReplan = 0, dureeBloque = 0, blocages = 0;
 
   let fige, heureArrivee, cause, tempsEtat, vu, tempsVu, sansVoir, distance;
@@ -504,7 +504,9 @@ export function creerPhilippe(contexte) {
       if (Math.hypot(p.x - position.x, p.z - position.z) < (ennui ? 1 : 5)) continue;
       candidats.push(p);
     }
-    const p = candidats.length ? deRonde.choisir(candidats) : ennui ? navigation.pointProche(j.x, j.z) : loin;
+    let p = candidats.length ? deRonde.choisir(candidats) : ennui ? navigation.pointProche(j.x, j.z) : loin;
+    // Une pièce encore fermée à clé ne fait pas partie de sa ronde.
+    for (let k = 0; k < 6 && candidats.length && !navigation.chemin(position, p, essaiChemin); k++) p = deRonde.choisir(candidats);
     but.x = p.x; but.z = p.z;
     sansChemin = true;
   }

@@ -3,7 +3,7 @@
 // Les actions du joueur passent par le vrai clavier et la vraie souris. __jeu prépare et lit.
 const fs = require('fs');
 const { servir, ouvrir, verifier, chromium, CAPTURES } = require('./outils.cjs');
-const GROUPES = ['commun', 'cachettes', 'image', 'terrain', 'vestiaires', 'salles', 'parties'];
+const GROUPES = ['commun', 'cachettes', 'image', 'terrain', 'vestiaires', 'salles', 'hall', 'parties'];
 
 async function principal() {
   fs.mkdirSync(CAPTURES, { recursive: true });

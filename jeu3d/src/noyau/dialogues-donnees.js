@@ -265,7 +265,7 @@ export const TEXTES = {
     },
   },
   bilan: {
-    titre: 'SÉANCE TERMINÉE', stats: 'Caractéristiques', objets: 'Objets', temps: 'Temps',
-    evenements: 'Événements', graine: 'Graine', suite: 'La suite : vestiaires, à venir.',
+    stats: 'Caractéristiques', objets: 'Objets', temps: 'Temps',
+    evenements: 'Événements', graine: 'Graine',
   },
 };

@@ -33,7 +33,7 @@ import { creerAudio } from './audio/index.js';
 const parametres = new URLSearchParams(location.search);
 const debug = parametres.get('debug') === '1';
 const graineFixe = /^\d{1,9}$/.test(parametres.get('graine') || '') ? Number(parametres.get('graine')) : null;
-const niveauDemande = debug ? Number(parametres.get('niveau')) : NaN;
+const niveauDemande = debug && parametres.has('niveau') ? Number(parametres.get('niveau')) : NaN;
 const nouvelleGraine = () => graineFixe ?? Math.floor(Math.random() * 1e6);
 
 const bus = creerBus();

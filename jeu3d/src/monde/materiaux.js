@@ -1,4 +1,4 @@
-// Matières peintes du gymnase, communes aux trois niveaux. Tout est dessiné par code, dans un
+// Matières peintes du gymnase, communes à tous les niveaux. Tout est dessiné par code, dans un
 // tableau de textures : le décor fixe d'une zone tient ainsi dans un seul appel de dessin.
 // Les couches niveau1 et niveau2 sont repeintes à chaque niveau (textes et dessins propres).
 import * as THREE from 'three';

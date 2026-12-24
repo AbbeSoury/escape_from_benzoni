@@ -20,11 +20,11 @@ La durée cible de 5 à 10 minutes est une hypothèse de conception à valider p
 
 Ouvrir [`prototype-procedural.html`](./prototype-procedural.html) pour tester la boucle d'événements procéduraux : tirage contextuel, choix, conséquences et GameState visible en JSON. Le prototype réutilise les décors et portraits présents dans `assets/` et fonctionne sans build ni dépendance.
 
-## Jeu 3D : trois niveaux (-3, -2, -1)
+## Jeu 3D : quatre niveaux, du -3 à la sortie
 
 Version horreur 3D (Three.js, première personne), dans `jeu3d/`. En ligne : <https://abbesoury.github.io/escape_from_benzoni/jeu3d/>.
 
-- **-3, le terrain** de handball, **-2, les vestiaires**, **-1, les salles** : ils s'enchaînent, caractéristiques et objets gardés. Deux solutions par niveau. Le rez-de-chaussée reste à faire.
+- **-3, le terrain** de handball, **-2, les vestiaires**, **-1, les salles**, **0, le rez-de-chaussée** : ils s'enchaînent, caractéristiques et objets gardés. Deux solutions par niveau, trois fins.
 - Quasi-obscurité, lampe torche que Philippe voit aussi, stress, cachettes et 18 incidents aléatoires.
 - Se faire attraper termine la partie ; on peut reprendre au début du niveau.
 

@@ -3,7 +3,7 @@
 const CAUSE_VU = 'Il t’a vu, et tu n’as pas cassé sa ligne de vue à temps.';
 
 export const TEXTES_V1 = {
-  accueil: { sousTitre: 'Trois niveaux sous terre' },
+  accueil: { sousTitre: 'Trois niveaux sous terre, une porte au-dessus' },
   boutons: { recommencer: 'Recommencer ce niveau', nouvelle: 'Nouvelle partie' },
   options: { reduireEffets: 'Réduire les effets (vacillements, secousses, grain, coupures brusques)' },
   commandes: [
@@ -21,7 +21,8 @@ export const TEXTES_V1 = {
     'fusible': 'Fusible', 'fusible-2': 'Second fusible', 'embout': 'Embout carré', 'manivelle-montee': 'Manivelle montée',
     'pince': 'Coupe-boulon', 'cle-rouillee': 'Clé rouillée', 'cle-huilee': 'Clé huilée', 'badge': 'Badge du gardien',
     'burette': 'Burette d’huile', 'courroie': 'Courroie', 'fusible-alarme': 'Fusible de l’alarme',
-    'cisaille': 'Cisaille', 'gants': 'Gants isolants', 'plan-evacuation': 'Plan d’évacuation', 'plan': 'Plan de l’étage',
+    'cisaille': 'Cisaille', 'gants': 'Gants isolants', 'cle-rideau': 'Clé du rideau', 'badge-double': 'Double du badge',
+    'pied-de-biche': 'Pied-de-biche', 'telecommande': 'Télécommande du portail', 'plan-evacuation': 'Plan d’évacuation', 'plan': 'Plan de l’étage',
   },
   // Ligne d'objectif ajoutée par un indice. {objet} vient de `objets`, {nom} de l'emplacement tiré.
   indice: '{objet} : {nom}.',
@@ -37,6 +38,7 @@ export const TEXTES_V1 = {
     '-3': { titre: 'NIVEAU -3', texte: 'Gymnase municipal, fermé au public. Pas à toi.' },
     '-2': { titre: 'NIVEAU -2', texte: 'Trente-deux marches. En bas, quelqu’un compte les tiennes.' },
     '-1': { titre: 'NIVEAU -1', texte: 'Tu montes. La lumière, non.' },
+    '0': { titre: 'REZ-DE-CHAUSSÉE', texte: 'Dernière volée de marches. Derrière un mur, quelque part, un oiseau.' },
   },
   bilanCourt: '{titre} : {temps}. {stat}', // {stat} : meilleure progression, ex. « Sang-froid +2 », ou « Tu es entier. »
   gameover: {
@@ -55,7 +57,29 @@ export const TEXTES_V1 = {
       autre: 'Il te cherchait, et tu étais au mauvais endroit.',
     },
   },
-  bilan: { titre: 'TU ES SORTI DU SOUS-SOL', niveaux: 'Niveaux', suite: 'La suite : rez-de-chaussée, à venir.' },
+  solutions: { 'grande-porte': 'par la grande porte', parking: 'par le parking' },
+  bilan: { niveaux: 'Niveaux' },
+  // Fins de l'histoire. `chrono` : le grand chronomètre a été arrêté, quelle que soit la sortie.
+  fins: {
+    compte: 'Fin {n} sur {total}. Fins découvertes : {vues} sur {total}.', suite: 'Voir le bilan',
+    liste: {
+      'grande-porte': { titre: 'LE JOUR', textes: [
+        'La porte se referme derrière toi. Il fait six heures, il fait orange, il fait froid. C’est magnifique.',
+        'Philippe s’arrête au paillasson. Il pose la main sur la vitre. Il ne sort pas : il n’a pas de billet de sortie.',
+        'Tu marches jusqu’à l’arrêt de bus. Personne ne compte tes pas. Au dixième, tu t’en aperçois.',
+      ] },
+      'parking': { titre: 'LA RUE', textes: [
+        'Le portail retombe. Une rue, des poubelles, un chat. Le chat te regarde comme quelqu’un de normal.',
+        'Derrière la tôle, un moteur tousse. La voiture de Philippe n’a pas roulé depuis 1978. Elle ne roulera pas ce matin.',
+        'Tu gardes la télécommande dans la main. Au troisième carrefour, tu la jettes. Au quatrième, tu cours, mais pour rire.',
+      ] },
+      'chrono': { titre: 'LE TEMPS LIBRE', textes: [
+        'Tu sors sans courir. Derrière toi, plus de tic-tac. Le gymnase a l’air d’un gymnase.',
+        'Philippe est assis sur les marches, à l’intérieur, le bloc fermé sur les genoux. « Alors c’est fini ? » « C’est fini. »',
+        'Il réfléchit longtemps. Puis il demande à quelle heure ouvre la boulangerie. Jacques, au loin, crie qu’il a GAGNÉ.',
+      ] },
+    },
+  },
 };
 
 // Répliques valables à tous les niveaux. Un niveau peut remplacer une clé.

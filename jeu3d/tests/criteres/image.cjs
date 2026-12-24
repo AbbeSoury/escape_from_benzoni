@@ -1,16 +1,17 @@
 // Lumière, silhouettes, budget. Les captures sont à regarder : aucun nombre ne remplace l'œil.
 const fs = require('fs'), path = require('path');
 const { verifier, CAPTURES } = require('../outils.cjs');
-const NIVEAUX = [-3, -2, -1];
+const NIVEAUX = [-3, -2, -1, 0];
 
 // Luminance moyenne d'une capture, ou écart avec une autre, sur la silhouette seule.
 async function lire(p, nom) { await p.capture(nom, 12); return fs.readFileSync(path.join(CAPTURES, nom + '.png')).toString('base64'); }
 const pixels = `async (b) => { const i = await createImageBitmap(await (await fetch('data:image/png;base64,' + b)).blob()), c = new OffscreenCanvas(i.width, i.height).getContext('2d'); c.drawImage(i, 0, 0); return c.getImageData(0, 0, i.width, i.height).data; }`;
 const luminance = (p, b) => p.ev(async ([f, b]) => { const d = await eval(f)(b); let s = 0; for (let i = 0; i < d.length; i += 4) s += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]; return s / (d.length / 4); }, [pixels, b]);
+const parNiveau = (nom, essai) => Object.fromEntries(NIVEAUX.map((n) => [`${nom}, niveau ${n}`, (o) => essai(o, [n])])); // chacun assez court pour la limite de 240 s
 const grand = (neuve) => neuve({ taille: [1280, 720] });
 
 module.exports = {
-  'C10 obscurité aux poses': async ({ neuve }) => {
+  ...parNiveau('C10 obscurité aux poses', async ({ neuve }, NIVEAUX) => {
     const p = await grand(neuve); await p.entrer(); const bilans = [], fautes = [];
     for (const n of NIVEAUX) {
       await p.partie(7, n, { calme: true });
@@ -25,8 +26,8 @@ module.exports = {
     }
     verifier(!fautes.length, fautes.join(' ; '));
     return bilans.join(' ; ');
-  },
-  'C11 silhouette de Philippe devant un îlot à 12 m': async ({ neuve }) => {
+  }),
+  ...parNiveau('C11 silhouette de Philippe devant un îlot à 12 m', async ({ neuve }, NIVEAUX) => {
     const p = await grand(neuve); await p.entrer(); const bilans = []; await p.ev(() => __jeu.options.definir('reduireEffets', true)); // sans grain
     for (const n of NIVEAUX) {
       await p.partie(7, n, { calme: true });
@@ -52,8 +53,8 @@ module.exports = {
     await p.ev(() => __jeu.options.definir('reduireEffets', false));
     verifier(bilans.every(([, e]) => e >= 12), bilans.map(([n, e]) => `${n} : ${e.toFixed(1)}`).join(', '));
     return `écart moyen ${bilans.map(([n, e]) => `${n} : ${e.toFixed(1)}`).join(', ')}`;
-  },
-  'C21 appels de dessin et triangles': async ({ neuve }) => {
+  }),
+  ...parNiveau('C21 appels de dessin et triangles', async ({ neuve }, NIVEAUX) => {
     const p = await neuve(); await p.entrer(); await p.page.setViewportSize({ width: 240, height: 135 }); // petite image : les nombres ne changent pas
     const bilans = [], trop = [];
     for (const n of NIVEAUX) {
@@ -72,7 +73,7 @@ module.exports = {
     }
     verifier(!trop.length, trop.join(' ; '));
     return bilans.join(' ; ');
-  },
+  }),
   '25 captures des personnages (à regarder)': async ({ p }) => {
     await p.partie(7, -3, { calme: true });
     for (const [nom, cap, lampe] of [['face', Math.PI / 2, true], ['profil', 0, true], ['dos', -Math.PI / 2, true], ['sans-lampe', Math.PI / 2, false]]) {

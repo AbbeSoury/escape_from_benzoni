@@ -28,6 +28,8 @@ Retour de Jules sur la V0, mot pour mot : « Pas mal pour une V0. Par contre, l'
 - **Trois niveaux enchaînés** dans une partie : -3, -2, -1.
 - **Plus de contenu.**
 
+Le 24 décembre 2026, Jules a demandé le rez-de-chaussée, avec la vraie sortie et la fin de l'histoire, et une musique angoissante pendant toute la partie. Brief : `v2-hall.md`.
+
 Briefs de la V1 : `v1-commun.md` (contrat), `v1-terrain.md`, `v1-vestiaires.md`, `v1-salles.md`, dans `docs/studio/briefs/`.
 
 ## Cadre de contenu
@@ -69,7 +71,9 @@ Elles permettent d'avancer. Ne jamais les présenter comme acquises.
 7. **Stress (V1)** : jauge cachée. Elle trouble la vue et fait entendre le souffle, sans jamais faire perdre à elle seule.
 8. **Cachettes (V1)** : casiers et placards. Vu en entrant : perdu. Fouillé sans avoir été vu : un jet de sang-froid, et un échec ouvre un face à face, pas un game over.
 9. **Taille du terrain (V1)** : 40 × 20 m, dimensions réelles, dans une salle agrandie à 46 × 27 m.
-10. **Fin de la V1** : après le -1, bilan puis « La suite : rez-de-chaussée, à venir ». Deux solutions par niveau, dont une dans le noir complet au -1.
+10. **Solutions** : deux par niveau, dont une dans le noir complet au -1.
+11. **Fins (V2)** : trois, retenues d'une partie à l'autre. La grande porte, le parking, et le chronomètre arrêté, qui remplace les deux autres. La fin « porte vitrée forcée » du jeu 2D n'est pas reprise.
+12. **Rez-de-chaussée (V2)** : il fait nuit dans le hall, et le jour se lève derrière le rideau de fer. On ne le voit qu'en ouvrant une sortie.
 
 ## Choix techniques
 

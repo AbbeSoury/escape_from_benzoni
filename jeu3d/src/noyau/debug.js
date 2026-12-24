@@ -33,7 +33,8 @@ export function installerDebug(contexte) {
     terminerNiveau(solution) {
       if (etat.phase !== 'jeu') return false;
       etat.solution = solution ?? etat.solution;
-      contexte.niveaux.terminer(contexte.donnees.sorties[0].id);
+      const { sorties } = contexte.donnees;
+      contexte.niveaux.terminer((sorties.find((x) => x.id === solution) || sorties[0]).id);
       return true;
     },
     teleporter(x, z, yaw) { etat.cache = null; joueur.teleporter(x, z, yaw); },
@@ -100,10 +101,12 @@ function verifierPlan(donnees) {
       const id = gene(boites, ...points[a], ...points[b], DEGAGEMENT);
       if (id) erreurs.push(`Lien ${a}-${b} à moins de ${DEGAGEMENT} m de ${id} ${nom}`);
     }
+    // Une pièce fermée à clé au départ doit être reliée une fois ouverte, pas avant.
+    const verrous = Object.values(mobiles).filter((m) => m.depart === 'fermee').flatMap((m) => m.etats.fermee.liens), relies = ouverts.concat(verrous.filter((v) => !ouverts.includes(v)));
     const premier = Object.keys(points)[0], vus = new Set([premier]), file = [premier];
     while (file.length) {
       const p = file.pop();
-      for (const [a, b] of ouverts) {
+      for (const [a, b] of relies) {
         const suivant = a === p ? b : b === p ? a : null;
         if (suivant && !vus.has(suivant)) { vus.add(suivant); file.push(suivant); }
       }
