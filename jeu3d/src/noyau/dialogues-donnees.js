@@ -242,6 +242,11 @@ export const TEXTES = {
   invites: {
     prendre: 'Prendre : {objet}', disjoncteur: 'Poser le fusible', bouton: 'Appuyer sur le bouton',
     manivelle: 'Tenir E : tourner la manivelle', chariot: 'Déplacer le chariot',
+    examiner: 'Examiner',
+  },
+  solutions: { // au bilan
+    courant: 'par le moteur', manivelle: 'à la manivelle', escalier: 'par l’escalier',
+    ascenseur: 'par l’ascenseur', clavier: 'par le clavier', noir: 'dans le noir',
   },
   objets: {
     sifflet: 'Sifflet', baskets: 'Baskets oubliées', plan: 'Plan du sous-sol',

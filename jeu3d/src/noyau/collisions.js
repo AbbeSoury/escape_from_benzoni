@@ -5,22 +5,21 @@ import { REGLAGES } from './constantes.js';
 const PAS_MAX = 0.12; // m, plus court que le rayon : aucune boîte ne peut être sautée
 
 export function creerCollisions(contexte) {
-  const { bus, donnees } = contexte;
-  const fixes = [];
-  for (const mur of donnees.murs) fixes.push(mur.boite);
-  for (const obstacle of donnees.obstacles) fixes.push(obstacle.boite);
-  const boites = []; // boîtes actives, reconstruites quand un mobile change
-  const mobiles = {};
-  for (const id in donnees.mobiles) mobiles[id] = { etat: donnees.mobiles[id].depart, de: null, restant: 0 };
+  const { bus } = contexte;
+  let donnees = contexte.donnees; // relu à chaque niveau
+  const boites = []; // ce qui arrête les corps, reconstruit quand un mobile change
+  const vues = []; // ce qui arrête les regards : les filets n'en font pas partie
+  let mobiles = {};
 
   function reconstruire() {
-    boites.length = 0;
-    for (const b of fixes) boites.push(b);
+    boites.length = vues.length = 0;
+    for (const { boite } of donnees.murs) { boites.push(boite); vues.push(boite); }
+    for (const { boite, vue } of donnees.obstacles) { boites.push(boite); if (vue !== false) vues.push(boite); }
     for (const id in mobiles) {
       const m = mobiles[id], etats = donnees.mobiles[id].etats;
       // Pendant le mouvement, l'ancienne place reste solide et la nouvelle est réservée.
-      if (m.de && etats[m.de].boite) boites.push(etats[m.de].boite);
-      if (etats[m.etat].boite) boites.push(etats[m.etat].boite);
+      if (m.de && etats[m.de].boite) { boites.push(etats[m.de].boite); vues.push(etats[m.de].boite); }
+      if (etats[m.etat].boite) { boites.push(etats[m.etat].boite); vues.push(etats[m.etat].boite); }
     }
   }
 
@@ -75,8 +74,8 @@ export function creerCollisions(contexte) {
   // boîtes qui contiennent b ou en sont à moins de cette distance.
   function ligneLibre(a, b, margeCible = 0) {
     const ay = a.y === undefined ? 1 : a.y, by = b.y === undefined ? 1 : b.y;
-    for (let i = 0; i < boites.length; i++) {
-      const c = boites[i];
+    for (let i = 0; i < vues.length; i++) {
+      const c = vues[i];
       if (margeCible > 0
         && b.x > c[0] - margeCible && b.x < c[3] + margeCible
         && by > c[1] - margeCible && by < c[4] + margeCible
@@ -149,12 +148,16 @@ export function creerCollisions(contexte) {
       && toucheBoite(boite, philippe.position.x, philippe.position.z, REGLAGES.philippe.rayon);
   }
 
+  function peutDefinir(id, etat) {
+    const m = mobiles[id], vers = donnees.mobiles[id]?.etats[etat];
+    if (!m || !vers || m.de) return false;
+    return m.etat === etat || !vers.boite || !personnageTouche(vers.boite);
+  }
+
   function definirObstacle(id, etat, duree = donnees.mobiles[id]?.duree) {
-    const m = mobiles[id], def = donnees.mobiles[id];
-    if (!m || !def.etats[etat] || m.de) return false;
+    if (!peutDefinir(id, etat)) return false;
+    const m = mobiles[id];
     if (m.etat === etat) return true;
-    const boite = def.etats[etat].boite;
-    if (boite && personnageTouche(boite)) return false;
     m.de = duree > 0 ? m.etat : null;
     m.etat = etat;
     m.restant = duree;
@@ -174,7 +177,7 @@ export function creerCollisions(contexte) {
     return true;
   }
 
-  // Zone de données ({ id, sombre, … }) au point donné, seuils de porte compris, ou null.
+  // Zone de données ({ id, nom, sol, … }) au point donné, seuils de porte compris, ou null.
   function zoneEn(x, z) {
     const { zones } = donnees;
     let proche = null, min = 0.2 * 0.2;
@@ -189,22 +192,18 @@ export function creerCollisions(contexte) {
   }
 
   function reinitialiser() {
-    for (const id in mobiles) {
-      mobiles[id].etat = donnees.mobiles[id].depart;
-      mobiles[id].de = null;
-      mobiles[id].restant = 0;
-    }
+    donnees = contexte.donnees;
+    mobiles = {};
+    for (const id in donnees.mobiles) mobiles[id] = { etat: donnees.mobiles[id].depart, de: null, restant: 0 };
     reconstruire();
   }
-  reconstruire();
-  bus.on('partie:preparer', reinitialiser);
 
   return {
     boites, deplacer, ligneLibre, cercleLibre, distanceLibre, passageLibre,
-    definirObstacle, lienOuvert, zoneEn,
-    etatObstacle(id) { return mobiles[id].etat; },
-    enMouvement(id) { return mobiles[id].de !== null; },
-    init() {},
+    definirObstacle, peutDefinir, lienOuvert, zoneEn,
+    etatObstacle(id) { return mobiles[id]?.etat; },
+    enMouvement(id) { return !!mobiles[id]?.de; },
+    init() { bus.on('niveau:charger', reinitialiser); },
     update(dt) {
       for (const id in mobiles) {
         const m = mobiles[id];

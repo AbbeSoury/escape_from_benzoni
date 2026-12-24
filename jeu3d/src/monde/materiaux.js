@@ -1,14 +1,15 @@
-// Matières peintes du gymnase. Tout est dessiné par code, dans un tableau de textures :
-// le décor fixe d'une zone tient ainsi dans un seul appel de dessin.
+// Matières peintes du gymnase, communes aux trois niveaux. Tout est dessiné par code, dans un
+// tableau de textures : le décor fixe d'une zone tient ainsi dans un seul appel de dessin.
+// Les couches niveau1 et niveau2 sont repeintes à chaque niveau (textes et dessins propres).
 import * as THREE from 'three';
 
 const S = 1024;
 export const COUCHES = {
   beton: 0, parquet: 1, bois: 2, metal: 3, vinyle: 4, carrelage: 5,
-  affiches: 6, signes: 7, divers: 8, jardin: 9, plafond: 10, uni: 11,
+  affiches: 6, signes: 7, divers: 8, faience: 9, plafond: 10, uni: 11, miroir: 12, filet: 13, niveau1: 14, niveau2: 15,
 };
 // Mètres couverts par une répétition de chaque matière.
-export const PAS = { beton: 4, parquet: 3.2, bois: 1.6, metal: 2, vinyle: 2, carrelage: 2, plafond: 3, uni: 1 };
+export const PAS = { beton: 4, parquet: 3.2, bois: 1.6, metal: 2, vinyle: 2, carrelage: 2, plafond: 3, uni: 1, faience: 1.2, miroir: 2.4, filet: 1 };
 
 // Zones des couches « planches » : [x, y, largeur, hauteur] en pixels.
 export const REGIONS = {
@@ -19,7 +20,7 @@ export const REGIONS = {
   mixte: ['affiches', 728, 804, 288, 200],
   vestiaires: ['signes', 4, 4, 504, 120], reserve: ['signes', 516, 4, 504, 120],
   terrain: ['signes', 4, 132, 504, 120], couloir: ['signes', 516, 132, 504, 120],
-  jardinPlaque: ['signes', 4, 260, 504, 88], coachs: ['signes', 516, 260, 504, 88],
+  coachs: ['signes', 516, 260, 504, 88],
   service: ['signes', 4, 356, 504, 88], issue: ['signes', 516, 356, 504, 88],
   disjoncteur: ['signes', 4, 452, 248, 344], plan: ['signes', 260, 452, 372, 280],
   trouves: ['signes', 640, 452, 380, 248], chrono: ['signes', 4, 804, 372, 212],
@@ -27,11 +28,11 @@ export const REGIONS = {
   passage: ['signes', 640, 820, 380, 92], fleche: ['signes', 896, 708, 124, 104],
   micro: ['signes', 640, 920, 380, 92],
   moinsTrois: ['divers', 4, 4, 504, 504], tableau: ['divers', 516, 4, 504, 248],
-  filet: ['divers', 516, 260, 248, 248], ballon: ['divers', 772, 260, 248, 248],
-  planche: ['divers', 4, 516, 504, 344], telephone: ['divers', 516, 516, 180, 248],
+  ballon: ['divers', 772, 260, 248, 248],
+  casierNoir: ['divers', 4, 516, 184, 496], grille: ['divers', 196, 516, 308, 200],
+  telephone: ['divers', 516, 516, 180, 248],
   carton: ['divers', 704, 516, 316, 248], medaillon: ['divers', 516, 772, 248, 248],
   bouton: ['divers', 772, 772, 124, 124], escalier: ['divers', 904, 772, 116, 248],
-  jardin1: ['jardin', 0, 0, 1024, 508], jardin2: ['jardin', 0, 516, 1024, 508],
 };
 
 export function hasard(graine) {
@@ -253,15 +254,23 @@ function arcs(g, x, y, r0, ep, cs, a0, a1) {
   cs.forEach((c, i) => { g.strokeStyle = c; g.lineWidth = ep + 1; g.beginPath(); g.arc(x, y, r0 - i * ep, a0, a1); g.stroke(); });
 }
 
+// Ballon de handball vu de face : un pentagone sombre au centre, cinq autres au bord.
+function peindreBallon(k, r) {
+  disque(k, '#F3D7A0', 0, 0, r); k.save(); k.beginPath(); k.arc(0, 0, r, 0, 7); k.clip();
+  k.strokeStyle = '#271411'; k.lineWidth = r * 0.07; k.fillStyle = '#7a2119';
+  const pent = (x, y, q, t) => { k.beginPath(); for (let i = 0; i < 5; i++) k.lineTo(x + Math.cos(t + i * 1.2566) * q, y + Math.sin(t + i * 1.2566) * q); k.closePath(); k.fill(); k.stroke(); };
+  pent(0, 0, r * 0.36, -1.57);
+  for (let i = 0; i < 5; i++) { const a = -1.57 + i * 1.2566, c = Math.cos(a), d = Math.sin(a); k.beginPath(); k.moveTo(c * r * 0.36, d * r * 0.36); k.lineTo(c * r * 0.68, d * r * 0.68); k.stroke(); pent(c * r, d * r, r * 0.34, a + Math.PI); }
+  k.restore(); k.strokeStyle = '#271411'; k.lineWidth = r * 0.09; k.beginPath(); k.arc(0, 0, r, 0, 7); k.stroke();
+}
+
 function affiches(g, h) {
   aplat(g, '#54201B', 0, 0, S, S);
   const cadre = (k, l, ha, fond) => { aplat(k, '#f3e2bd', -2, -2, l + 4, ha + 4); aplat(k, fond, 12, 12, l - 24, ha - 24); k.beginPath(); k.rect(12, 12, l - 24, ha - 24); k.clip(); };
   dans(g, 'affiche1', (k, l, ha) => { // ballon et soleil
     cadre(k, l, ha, '#D95A24'); disque(k, '#F49A3C', l / 2, 150, 96); disque(k, '#FFD27A', l / 2, 150, 66);
     forme(k, '#A83225', [[0, 250], [l, 190], [l, ha], [0, ha]]); forme(k, '#54201B', [[0, 310], [l, 262], [l, ha], [0, ha]]);
-    disque(k, '#A83225', l / 2, 150, 44); k.strokeStyle = '#271411'; k.lineWidth = 5;
-    k.beginPath(); k.arc(l / 2, 150, 44, 0, 7); k.moveTo(l / 2 - 44, 150); k.lineTo(l / 2 + 44, 150); k.moveTo(l / 2, 106); k.lineTo(l / 2, 194); k.stroke();
-    k.beginPath(); k.arc(l / 2 - 56, 150, 36, -0.9, 0.9); k.stroke(); k.beginPath(); k.arc(l / 2 + 56, 150, 36, 2.25, 4.05); k.stroke();
+    k.save(); k.translate(l / 2, 150); peindreBallon(k, 46); k.restore();
     usure(k, h, l, ha);
   });
   dans(g, 'affiche2', (k, l, ha) => { // haltère
@@ -331,7 +340,7 @@ function signes(g, h) {
   });
   plaque('vestiaires', 'VESTIAIRES -2', '#F3D7A0', '#7a2119'); plaque('reserve', 'RÉSERVE', '#A83225', '#FFE8BD');
   plaque('terrain', 'TERRAIN -3', '#F3D7A0', '#7a2119'); plaque('couloir', 'COULOIR', '#34424A', '#FFE8BD');
-  plaque('jardinPlaque', 'VUE SUR JARDIN (PEINTE)', '#F3D7A0', '#271411', 44); plaque('coachs', 'COACHS', '#34424A', '#FFE8BD', 54);
+  plaque('coachs', 'COACHS', '#34424A', '#FFE8BD', 54);
   plaque('service', 'SERVICE', '#34424A', '#FFE8BD', 54); plaque('issue', 'SORTIE', '#4d6a3c', '#FFF3D0', 58);
   dans(g, 'disjoncteur', (k, l, ha) => {
     aplat(k, '#6d7466', -2, -2, l + 4, ha + 4); k.strokeStyle = '#271411'; k.lineWidth = 6; k.strokeRect(8, 8, l - 16, ha - 16);
@@ -341,9 +350,10 @@ function signes(g, h) {
     forme(k, '#F3B14C', [[l / 2, 232], [l / 2 + 52, 322], [l / 2 - 52, 322]]); forme(k, '#271411', [[l / 2 + 6, 254], [l / 2 - 16, 290], [l / 2, 290], [l / 2 - 8, 314], [l / 2 + 18, 278], [l / 2 + 2, 278]]);
   });
   dans(g, 'plan', (k, l, ha) => {
-    aplat(k, '#f1e0b6', -2, -2, l + 4, ha + 4); k.strokeStyle = '#34424A'; k.lineWidth = 5; k.strokeRect(24, 96, 270, 150); k.strokeRect(294, 60, 44, 190);
-    k.strokeRect(24, 52, 96, 44); k.strokeRect(120, 72, 174, 24); k.lineWidth = 3; k.beginPath(); k.arc(159, 171, 26, 0, 7); k.moveTo(159, 96); k.lineTo(159, 246); k.stroke();
-    aplat(k, '#D95A24', 60, 226, 80, 14); aplat(k, '#D95A24', 180, 226, 80, 14); disque(k, '#A83225', 316, 236, 9); texte(k, 'PLAN DU SOUS-SOL', l / 2, 27, 26, l - 40, '#7a2119');
+    aplat(k, '#f1e0b6', -2, -2, l + 4, ha + 4); k.strokeStyle = '#34424A'; k.lineWidth = 5; k.strokeRect(22, 98, 280, 162); k.strokeRect(302, 58, 40, 204);
+    k.strokeRect(22, 52, 78, 46); k.strokeRect(100, 74, 202, 24); k.lineWidth = 3; k.strokeRect(38, 106, 248, 124); k.beginPath(); k.moveTo(162, 106); k.lineTo(162, 230); k.stroke();
+    for (const [x, a] of [[38, -1.57], [286, 1.57]]) { k.beginPath(); k.arc(x, 168, 40, a, a + 3.14); k.stroke(); }
+    aplat(k, '#D95A24', 62, 238, 90, 13); aplat(k, '#D95A24', 172, 238, 90, 13); disque(k, '#A83225', 322, 252, 9); texte(k, 'PLAN DU SOUS-SOL', l / 2, 27, 26, l - 40, '#7a2119');
   });
   dans(g, 'trouves', (k, l, ha) => {
     aplat(k, '#c99a62', -2, -2, l + 4, ha + 4); usure(k, h, l, ha, 70); aplat(k, '#e7d3a2', l / 2 - 26, -2, 52, ha + 4);
@@ -375,19 +385,25 @@ function divers(g, h) {
     for (const [x, n] of [[56, '0'], [138, '0'], [298, '9'], [380, '9']]) { aplat(k, '#120a08', x, 84, 72, 110); texte(k, n, x + 36, 144, 96, 70, '#ff8a3d'); aplat(k, '#271411', x, 137, 72, 4); }
     disque(k, '#ff8a3d', l / 2, 118, 8); disque(k, '#ff8a3d', l / 2, 158, 8); aplat(k, '#54201B', 40, 208, l - 80, 14);
   });
-  dans(g, 'filet', (k, l, ha) => {
-    k.clearRect(-2, -2, l + 4, ha + 4); k.strokeStyle = '#fff3d8'; k.lineWidth = 9;
-    for (let i = -1; i <= 8; i++) { k.beginPath(); k.moveTo(i * l / 8, 0); k.lineTo((i + 4) * l / 8, ha); k.moveTo((i + 4) * l / 8, 0); k.lineTo(i * l / 8, ha); k.moveTo((i - 4) * l / 8, 0); k.lineTo(i * l / 8, ha); k.moveTo(i * l / 8, 0); k.lineTo((i - 4) * l / 8, ha); k.stroke(); }
+  dans(g, 'ballon', (k, l, ha) => { // cuir crème et brique, en nid d'abeille
+    aplat(k, '#dcb680', -2, -2, l + 4, ha + 4); k.strokeStyle = '#3a1710'; k.lineWidth = 5;
+    const n = 4, c = l / n; // se répète d'un bord à l'autre
+    for (let j = 0; j < 4; j++) for (let i = -1; i <= n; i++) {
+      const x = (i + (j % 2) * 0.5 + 0.5) * c, y = (j + 0.5) * ha / 4;
+      k.fillStyle = (((i + n) % n) + j) % 2 ? '#93301f' : '#ecd09c'; k.beginPath();
+      for (let a = 0; a < 6; a++) k.lineTo(x + Math.cos(a * 1.0472 + 0.5236) * c * 0.56, y + Math.sin(a * 1.0472 + 0.5236) * c * 0.60);
+      k.closePath(); k.fill(); k.stroke();
+    }
+    usure(k, h, l, ha, 40);
   });
-  dans(g, 'ballon', (k, l, ha) => {
-    aplat(k, '#dd6a2b', -2, -2, l + 4, ha + 4); usure(k, h, l, ha, 60); k.strokeStyle = '#3a1710'; k.lineWidth = 6;
-    for (const x of [0, l / 4, l / 2, 3 * l / 4, l]) { k.beginPath(); k.moveTo(x, 0); k.lineTo(x, ha); k.stroke(); }
-    k.beginPath(); k.moveTo(0, ha / 2); k.lineTo(l, ha / 2); k.stroke();
+  dans(g, 'casierNoir', (k, l, ha) => { // casier béant : un fond, une tablette, une tringle
+    aplat(k, '#8f3a20', -2, -2, l + 4, ha + 4); aplat(k, '#1a0d0a', 10, 8, l - 20, ha - 18);
+    const d = k.createLinearGradient(0, 0, l, 0); d.addColorStop(0, '#2c1610'); d.addColorStop(0.5, '#160b08'); d.addColorStop(1, '#2c1610'); k.fillStyle = d; k.fillRect(16, 14, l - 32, ha - 30);
+    aplat(k, '#54301f', 12, 96, l - 24, 9); aplat(k, '#6d6258', 20, 122, l - 40, 5); usure(k, h, l, ha, 24);
   });
-  dans(g, 'planche', (k, l, ha) => {
-    aplat(k, '#271411', -2, -2, l + 4, ha + 4); aplat(k, '#A83225', 8, 8, l - 16, ha - 16); aplat(k, '#efe0c0', 26, 26, l - 52, ha - 52);
-    k.strokeStyle = '#A83225'; k.lineWidth = 13; k.strokeRect(l / 2 - 84, ha - 176, 168, 118); usure(k, h, l, ha, 80);
-    for (const [x, y] of [[42, 42], [l - 42, 42], [42, ha - 42], [l - 42, ha - 42]]) disque(k, '#8B7663', x, y, 5);
+  dans(g, 'grille', (k, l, ha) => { // bouche d'aération
+    aplat(k, '#6f665c', -2, -2, l + 4, ha + 4); aplat(k, '#1c100c', 14, 14, l - 28, ha - 28);
+    for (let i = 0; i < 9; i++) { aplat(k, '#7d7368', 14, 20 + i * 18, l - 28, 9); aplat(k, '#a89c8c', 14, 20 + i * 18, l - 28, 2); } usure(k, h, l, ha, 30);
   });
   dans(g, 'telephone', (k, l, ha) => {
     aplat(k, '#34424A', -2, -2, l + 4, ha + 4); disque(k, '#F3D7A0', l / 2, 146, 66); disque(k, '#271411', l / 2, 146, 26);
@@ -412,63 +428,72 @@ function divers(g, h) {
   });
 }
 
-function jardin(g, h) {
-  for (const [nom, d] of [['jardin1', 0], ['jardin2', 1]]) dans(g, nom, (k, l, ha) => {
-    const c = k.createLinearGradient(0, 0, 0, ha);
-    c.addColorStop(0, '#f6e6bd'); c.addColorStop(0.45, '#fbdc9a'); c.addColorStop(1, '#f7b75c');
-    k.fillStyle = c; k.fillRect(-2, -2, l + 4, ha + 4);
-    disque(k, '#fff3cf', d ? 250 : 770, 130, 54);
-    // Collines puis massifs, en aplats de plus en plus denses
-    k.fillStyle = '#e0a04a'; k.beginPath(); k.moveTo(0, ha); for (let x = 0; x <= l; x += 32) k.lineTo(x, 300 + Math.sin(x / 130 + d * 2) * 34); k.lineTo(l, ha); k.fill();
-    const massif = (y, n, r, tons) => { for (let i = 0; i < n; i++) { const x = h() * l, yy = y + Math.sin(x / 90 + d * 3) * 46 + h() * (ha - y); disque(k, tons[Math.floor(h() * tons.length)], x, yy, r * (0.5 + h() * 0.8)); } };
-    massif(330, 220, 36, ['#c99a36', '#b98a34', '#d9ac44']); massif(390, 260, 28, ['#94822f', '#a78e33', '#7f7430', '#c79f3b']);
-    k.strokeStyle = '#6b4a24'; k.lineWidth = 7; for (let i = 0; i < 6; i++) { const x = 70 + i * 178 + h() * 40; k.beginPath(); k.moveTo(x, ha); k.quadraticCurveTo(x + 14, 420, x - 6, 300); k.stroke(); for (let j = 0; j < 26; j++) disque(k, ['#b3942f', '#d8b04a', '#8f7f2e'][j % 3], x + (h() - 0.5) * 130, 280 + (h() - 0.5) * 120, 9 + h() * 20); }
-    massif(460, 150, 18, ['#6f6a2b', '#8b7c30', '#D95A24', '#5e5b28']);
-  });
+function faience(g, h) { // petits carreaux bleu-gris, à teinter
+  const n = 12, c = S / n, tons = ['#8b9ba0', '#7f9197', '#97a5a8', '#76888f', '#9aa6a4'];
+  g.fillStyle = '#4a3c35'; g.fillRect(0, 0, S, S);
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    const x = i * c, y = j * c; g.fillStyle = h() < 0.03 ? '#3a2a24' : tons[Math.floor(h() * tons.length)]; g.fillRect(x + 3, y + 3, c - 6, c - 6);
+    g.fillStyle = 'rgba(240,244,236,.30)'; g.fillRect(x + 3, y + 3, c - 6, 4); g.fillRect(x + 3, y + 3, 4, c - 6);
+    g.fillStyle = 'rgba(40,24,20,.35)'; g.fillRect(x + 3, y + c - 7, c - 6, 4);
+    if (h() < 0.06) { g.strokeStyle = 'rgba(50,30,24,.8)'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(x + 5, y + h() * c); g.lineTo(x + c * 0.5, y + h() * c); g.lineTo(x + c - 5, y + h() * c); g.stroke(); }
+  }
+  coups(g, h, 120, ['#5a4336', '#b9c0ba'], 60, 300, 8, 40, 0.13, Math.PI / 2, 0.8); taches(g, h, 120, '#5b3a26', 2, 12, 0.35); grain(g, h, 14);
+}
+
+function miroir(g, h) { // tain mort : gris vert, piqué, noirci sur les bords
+  g.fillStyle = '#5f6764'; g.fillRect(0, 0, S, S);
+  coups(g, h, 260, ['#74807b', '#4c5452', '#6a6f68', '#7f8782'], 160, 560, 30, 110, 0.2, 0.9, 0.7);
+  taches(g, h, 46, '#2b211c', 14, 90, 0.5); taches(g, h, 420, '#1e1512', 1, 6, 0.6); taches(g, h, 30, '#7b4a30', 6, 34, 0.35);
+  coups(g, h, 60, ['#a9b2ab'], 60, 400, 1, 2.4, 0.35, 0.9, 0.5); grain(g, h, 10);
+}
+
+function filet(g) { // mailles ajourées de 12,5 cm ; à teinter : crème pour un but, gris pour une cage
+  g.clearRect(0, 0, S, S); g.strokeStyle = '#efe9dc'; g.lineWidth = 17; const c = S / 8;
+  for (let i = -8; i <= 16; i++) { g.beginPath(); g.moveTo(i * c, 0); g.lineTo(i * c + S, S); g.moveTo(i * c, 0); g.lineTo(i * c - S, S); g.stroke(); }
 }
 
 // --- Assemblage ----------------------------------------------------------------------
 
+// Lumière reçue, additionnée dans l'ordre : îlots et néons cuits par sommet (chaque zone a son
+// interrupteur, plus la voisine la plus présente), lampe torche par pixel avec son ombre,
+// et une lueur brune à moins de 3 m pour deviner les masses quand tout est éteint.
 const VERTEX = `
-  in vec3 couleur; in float couche; in vec4 bord; in vec3 lumA; in vec3 lumB; in float lumC; in float soleil; in vec2 emis; in float brillant;
-  out vec2 vUv; out vec3 vCouleur; out vec4 vBord; out vec3 vA; out vec3 vB; out float vC; out float vSol; out vec2 vEmis; out vec3 vMonde; out float vBri;
-  flat out float vCouche;
+  in vec4 couleur; in float couche; in vec4 bord; in vec3 lumA; in vec3 lumB; in vec4 lumV; in vec4 zonage;
+  uniform vec2 zonesLum[16];
+  out vec2 vUv; out vec4 vCouleur; out vec4 vBord; out vec3 vLum; out float vEmis; out vec3 vMonde; out vec3 vN;
+  flat out float vCouche; flat out float vZone;
+  const vec3 NEON = vec3(1., .83, .60);
   void main(){
-    vUv = uv; vCouleur = couleur; vCouche = couche; vBord = bord; vA = lumA; vB = lumB; vC = lumC; vSol = soleil; vEmis = emis; vBri = brillant;
-    vec4 m = modelMatrix * vec4(position, 1.); vMonde = m.xyz;
+    vUv = uv; vCouleur = couleur; vCouche = couche; vBord = bord; vZone = zonage.x;
+    vec2 z = zonesLum[int(zonage.x)], w = zonesLum[int(zonage.y)];
+    vLum = lumA * z.x + lumB * z.y + lumV.rgb * w.x + NEON * lumV.a * w.y;
+    vEmis = zonage.z < 0. ? -zonage.z : zonage.z * z.x + zonage.w * z.y;
+    vec4 m = modelMatrix * vec4(position, 1.); vMonde = m.xyz; vN = mat3(modelMatrix) * normal;
     gl_Position = projectionMatrix * viewMatrix * m;
   }`;
 
-const FRAGMENT = `
+const FRAGMENT = (glsl) => `
   precision highp sampler2DArray;
-  uniform sampler2DArray carte; uniform float courant, fatigue, lisere, caissons;
-  in vec2 vUv; in vec3 vCouleur; in vec4 vBord; in vec3 vA; in vec3 vB; in float vC; in float vSol; in vec2 vEmis; in vec3 vMonde; in float vBri;
-  flat in float vCouche;
-  const vec3 SOL = vec3(.57, -.47, .72); // direction des rayons des caissons
-  const vec3 AMBRE = vec3(1., .56, .22);
-  float bande(float v, float a, float b, float f){ return smoothstep(a - f, a + f, v) * (1. - smoothstep(b - f, b + f, v)); }
-  // Vitres du mur nord (u = x) et du mur ouest (u = z) : même dessin que la géométrie.
-  float vitres(float u, float y, float periode, float centre, float demi, float limite, float f){
-    float k = mod(u - centre + periode * .5, periode) - periode * .5;
-    float m = bande(k, -demi, demi, f) * bande(y, 3.45, 5.75, f) * bande(u, .4, limite, f);
-    float t = demi * 2. / 5., g = abs(mod(k + demi, t) - t * .5);
-    float barre = 1. - smoothstep(t * .5 - .05 - f, t * .5 - .02 + f, g) * step(f, .3);
-    barre *= 1. - .9 * (1. - smoothstep(.03, .05 + f, abs(y - 4.6))) * step(f, .3);
-    return m * barre;
-  }
-  float fenetres(vec3 p, vec3 d, float f0){
-    float s = 0.;
-    if (d.z < -.001) { float t = -p.z / d.z; vec3 h = p + d * t; s += vitres(h.x, h.y, 6.4, 7.8, 2.45, 33.6, f0 + t * .006); }
-    if (d.x < -.001) { float t = -p.x / d.x; vec3 h = p + d * t; if (h.z > 0. && h.z < 19.6) s += vitres(h.z, h.y, 4.8, 2.9, 1.85, 19.4, f0 + t * .006); }
-    return s;
-  }
+  uniform sampler2DArray carte; uniform float lisere, eclat, revele;
+  uniform vec4 refletsP[8]; uniform vec4 refletsC[8]; uniform vec3 tachePos;
+  in vec2 vUv; in vec4 vCouleur; in vec4 vBord; in vec3 vLum; in float vEmis; in vec3 vMonde; in vec3 vN;
+  flat in float vCouche; flat in float vZone;
+  ${glsl}
   void main(){
     vec4 tx = texture(carte, vec3(vUv, vCouche));
     #ifdef AJOURE
-    if (tx.a < .5) discard;
+    if (vBord.z > 0. && vBord.x > revele * vBord.z) discard;
+    // De loin, les mailles sont plus fines qu'un pixel : on les tramera au lieu de les perdre.
+    float loin = clamp(fwidth(vUv.x + vUv.y) * 60. - .55, 0., 1.);
+    float seuil = mix(.40, fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(.0671, .00584)))), loin);
+    if (tx.a <= seuil) discard;
     #endif
-    vec3 alb = tx.rgb * vCouleur;
+    vec3 alb = tx.rgb * vCouleur.rgb;
     vec3 V = cameraPosition - vMonde; float dist = length(V); V /= dist;
+    vec3 N = normalize(vN);
+    #ifdef AJOURE
+    if (!gl_FrontFacing) N = -N;
+    #endif
     // Trait d'encre sur les arêtes, comme dans l'illustration
     float trait = 0., clair = 0.;
     if (vBord.z > 0.) {
@@ -480,55 +505,57 @@ const FRAGMENT = `
     }
     alb *= 1. + .28 * clair; alb = mix(alb, alb * .22 + vec3(.006, .002, .001), trait * .85 * (1. - lisere));
     float grand = texture(carte, vec3(vMonde.xz * .043 + vMonde.y * .031, 3.)).r;
-    // Lumière peinte : trois états additionnés, légèrement posés en aplats
-    vec3 L = vA * caissons + vB * courant + vec3(1., .82, .56) * vC * fatigue;
-    float l = max(L.r, max(L.g, L.b)) + .0001;
+    // Îlots : lumière peinte, posée en aplats
+    vec3 L = vLum; float l = max(L.r, max(L.g, L.b)) + .0001;
     float q = l * 5. + (tx.g - .5) * .35 + (grand - .6) * .8;
     float marche = (floor(q) + smoothstep(.25, .75, fract(q))) / 5.;
-    L *= mix(1., clamp(marche / l, .6, 1.5), .5);
-    if (vSol > .002) L += AMBRE * vSol * fenetres(vMonde, -SOL, .035) * mix(1.75, 1.0, courant) * caissons * (.82 + .3 * tx.g);
-    L *= .82 + .3 * grand;
-    L += vec3(.052, .024, .018); // les ombres restent brun rouge
-    vec3 col = alb * L;
-    col += alb * (vEmis.x * caissons + vEmis.y * courant);
-    if (vBri > 0.) {
-      // Vernis : reflets étirés des caissons, des néons et des murs, sans rendu supplémentaire
-      float lame = floor(vMonde.z / .1);
-      float n1 = fract(sin(lame * 12.99) * 43758.5) - .5, n2 = tx.r - .5;
-      vec3 N = normalize(vec3(n1 * .014 + n2 * .012, 1., n1 * .030 + n2 * .02));
-      vec3 R = reflect(-V, N); R.y = max(R.y, .02);
-      float fr = .05 + .72 * pow(1. - clamp(V.y, 0., 1.), 3.2);
-      vec3 inv = max(vec3(34., 7., 22.) * step(0., R) - vMonde, -vMonde * step(R, vec3(0.)));
-      vec3 tt = (mix(vec3(0.), vec3(34., 7., 22.), step(0., R)) - vMonde) / R;
-      float t = min(tt.x, min(tt.y, tt.z)); vec3 H = vMonde + R * t;
-      vec3 mur = mix(vec3(.30, .055, .035), vec3(.40, .25, .14), smoothstep(1.4, 1.75, H.y)); mur = mix(mur, vec3(.10, .045, .025), smoothstep(5.8, 6.8, H.y));
-      float eclat = max(vA.r * caissons, .08) * .8 + vB.r * courant * .75;
-      vec3 ref = mur * eclat;
-      ref += vec3(1., .50, .15) * fenetres(vMonde, R, .14) * (1. - smoothstep(17.4, 18.1, vMonde.z)) * 1.1 * caissons;
-      float tn = (5.2 - vMonde.y) / R.y; vec2 hn = vMonde.xz + R.xz * tn;
-      vec2 kn = vec2(mod(hn.x - 4.6, 6.4) - 3.2, mod(hn.y - 1.7, 6.2) - 3.1);
-      ref += vec3(1., .84, .56) * bande(kn.x, -1.2, 1.2, .25) * bande(kn.y, -.2, .2, .22) * step(4.6, hn.x) * step(hn.x, 30.2) * step(0., hn.y) * step(hn.y, 22.) * courant * 1.7;
-      float use = smoothstep(.35, .75, grand) * .35 + .65;
-      col = mix(col, ref, fr * vBri * use * (.75 + .5 * tx.r));
+    L *= mix(1., clamp(marche / l, .6, 1.5), .5) * (.82 + .3 * grand);
+    vec3 ile = alb * L + alb * vEmis * eclat;
+    // Lampe, et masses proches devinées sans elle
+    float e = eclatLampe(vMonde, N) * (.80 + .32 * grand);
+    float pres = smoothstep(3.0, .3, dist) * (.35 + .65 * abs(dot(N, V)));
+    // La lampe rebondit un peu partout : la pièce existe autour du cercle
+    vec3 col = alb * (LAMPE * (e + lampeForce * .022 / (1. + dist * dist * .012)) + vec3(.050, .0225, .0165) * pres + vec3(.0050, .0022, .0017));
+    float f = brouillard(dist);
+    if (vCouleur.a > 0.) {
+      // Vernis : les veilleuses s'étirent sur le sol jusqu'aux pieds du joueur. Miroir (> 1) : elles s'y noient.
+      bool glace = vCouleur.a > 1.;
+      vec3 M = N;
+      if (!glace) { float lame = floor(vMonde.z / .1); float n1 = fract(sin(lame * 12.99) * 43758.5) - .5, n2 = tx.r - .5; M = normalize(N + vec3(n1 * .010 + n2 * .010, 0., n1 * .022 + n2 * .016)); }
+      else M = normalize(N + (tx.rgb - .4) * .05);
+      vec3 R = reflect(-V, M), ref = vec3(0.);
+      for (int i = 0; i < 8; i++) {
+        if (refletsC[i].a != vZone) continue;
+        vec3 d = refletsP[i].xyz - vMonde; float t = max(dot(d, R), 0.); vec3 h = d - R * t; float r2 = 1. + t * t * .0016;
+        ref += refletsC[i].rgb * refletsP[i].w * exp(-(dot(h.xz, h.xz) * 5. + h.y * h.y * .16) / r2);
+      }
+      float fr = glace ? .55 : .035 + .5 * pow(1. - clamp(dot(N, V), 0., 1.), 3.);
+      if (glace) ref += LAMPE * lampeForce * .9 * pow(max(dot(R, normalize(tachePos - vMonde)), 0.), 34.) / (1. + dist * dist * .05);
+      if (!glace) ref *= alb * 1.6 + .06;
+      ile += ref * fr * min(vCouleur.a, 1.) * (.55 + .6 * grand);
+      col *= 1. - .25 * min(vCouleur.a, 1.) * fr;
     }
     // Liseré des objets utiles, à moins de 4 m
-    if (lisere > 0.) { float f = pow(1. - abs(dot(normalize(cross(dFdx(vMonde), dFdy(vMonde))), V)), 2.); col = mix(col, vec3(1., .84, .52), lisere * max(trait * .9, f * .12)) + alb * lisere * .22; }
-    col = mix(vec3(.021, .0085, .006), col, exp(-dist * .011));
+    if (lisere > 0.) { float b = pow(1. - abs(dot(N, V)), 2.); col = mix(col, vec3(.60, .37, .15), lisere * max(trait * .8, b * .12)) + alb * lisere * .10; }
+    // La nuit mange tout, sauf ce que les îlots éclairent : on les voit de l'autre bout de la salle.
+    vec3 a = air(cameraPosition, vMonde, dist);
+    col = mix(col, a, f) + ile * (1. - .42 * smoothstep(5., 40., dist)) * exp(-vapeurIci * dist * .22);
     col = col / (1. + max(col - .55, 0.) * .5); // hautes lumières adoucies
     gl_FragColor = vec4(col, 1.);
     #include <colorspace_fragment>
   }`;
 
-export function creerMatieres(renderer) {
-  const dessins = [beton, parquet, bois, metal, vinyle, carrelage, affiches, signes, divers, jardin, plafond, uni];
-  const donnees = new Uint8Array(S * S * 4 * dessins.length);
+export function creerMatieres(renderer, lampe) {
+  const dessins = [beton, parquet, bois, metal, vinyle, carrelage, affiches, signes, divers, faience, plafond, uni, miroir, filet];
+  const N = dessins.length + 2; // plus les deux couches repeintes à chaque niveau
+  const donnees = new Uint8Array(S * S * 4 * N);
   const g = toile();
+  const poser = (i) => donnees.set(g.getImageData(0, 0, S, S).data, i * S * S * 4);
   dessins.forEach((d, i) => {
     g.globalAlpha = 1; g.clearRect(0, 0, S, S);
-    d(g, hasard(70 + i * 13));
-    donnees.set(g.getImageData(0, 0, S, S).data, i * S * S * 4);
+    d(g, hasard(70 + i * 13)); poser(i);
   });
-  const carte = new THREE.DataArrayTexture(donnees, S, S, dessins.length);
+  const carte = new THREE.DataArrayTexture(donnees, S, S, N);
   carte.format = THREE.RGBAFormat;
   carte.type = THREE.UnsignedByteType;
   carte.colorSpace = THREE.SRGBColorSpace;
@@ -537,19 +564,59 @@ export function creerMatieres(renderer) {
   carte.minFilter = THREE.LinearMipmapLinearFilter;
   carte.generateMipmaps = true;
   carte.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
-  carte.needsUpdate = true;
 
-  const communs = { carte: { value: carte }, courant: { value: 0 }, fatigue: { value: 0 }, caissons: { value: 1 } };
-  const materiaux = [];
-  // ajoure : double face et découpe par transparence, réservé aux filets et à l'emblème
+  const vecs = (n, V) => Array.from({ length: n }, () => new V());
+  const communs = {
+    ...lampe.uniforms, carte: { value: carte }, zonesLum: { value: vecs(16, THREE.Vector2) },
+    refletsP: { value: vecs(8, THREE.Vector4) }, refletsC: { value: vecs(8, THREE.Vector4) }, tachePos: { value: new THREE.Vector3() },
+  };
+  // Uniformes propres à un maillage : lisere (0..1), eclat (facteur des émissions), revele (0..1, ajouré).
+  // ajoure : double face et découpe par transparence, réservé aux filets, grillages et lettres
   // (la découpe empêche la carte graphique d'éviter les pixels cachés).
-  function materiau(double = false) {
-    const m = new THREE.ShaderMaterial({
-      uniforms: { ...communs, lisere: { value: 0 } }, vertexShader: VERTEX, fragmentShader: FRAGMENT,
-      defines: double ? { AJOURE: 1 } : {}, side: double ? THREE.DoubleSide : THREE.FrontSide,
+  function materiau(ajoure = false) {
+    return new THREE.ShaderMaterial({
+      uniforms: { ...communs, lisere: { value: 0 }, eclat: { value: 1 }, revele: { value: 1 } }, vertexShader: VERTEX, fragmentShader: FRAGMENT(lampe.glsl),
+      defines: ajoure ? { AJOURE: 1 } : {}, side: ajoure ? THREE.DoubleSide : THREE.FrontSide,
     });
-    materiaux.push(m);
-    return m;
   }
-  return { uniforms: communs, materiau, detruire() { carte.dispose(); materiaux.forEach((m) => m.dispose()); } };
+  const commun = materiau(false), communAjoure = materiau(true);
+
+  // --- Couches du niveau : textes des panneaux et dessins propres, rangés en étagères
+  let rangs = null, peints = null, cache = null;
+  function commencerNiveau() {
+    rangs = [{ x: 4, y: 4, h: 0 }, { x: 4, y: 4, h: 0 }]; cache = new Map();
+    peints = [toile(), toile()];
+    peints.forEach((k) => k.clearRect(0, 0, S, S));
+  }
+  // dessin(g, l, h) peint dans un rectangle de l × h pixels ; renvoie une région pour `opt.region`.
+  function peindre(nom, l, h, dessin) {
+    if (cache.has(nom)) return cache.get(nom);
+    let i = 0;
+    for (; i < 2; i++) {
+      const r = rangs[i]; if (r.x + l + 4 > S) { r.x = 4; r.y += r.h + 8; r.h = 0; }
+      if (r.y + h + 4 <= S) break;
+    }
+    if (i === 2) { console.warn(`Plus de place pour peindre « ${nom} »`); return REGIONS.trouves; }
+    const r = rangs[i], region = [i ? 'niveau2' : 'niveau1', r.x, r.y, l, h], k = peints[i];
+    k.save(); k.globalAlpha = 1; k.translate(r.x, r.y); k.beginPath(); k.rect(-3, -3, l + 6, h + 6); k.clip(); dessin(k, l, h); k.restore();
+    r.x += l + 8; r.h = Math.max(r.h, h); cache.set(nom, region);
+    return region;
+  }
+  function finirNiveau() {
+    const vierge = carte.version === 0;
+    peints.forEach((k, i) => { donnees.set(k.getImageData(0, 0, S, S).data, (dessins.length + i) * S * S * 4); if (!vierge) carte.addLayerUpdate(dessins.length + i); });
+    peints = null; carte.needsUpdate = true;
+  }
+  // Plaque de texte. fond null = lettres seules, à poser avec un matériau ajouré.
+  function texteEnRegion(t, { fond = '#F3D7A0', encre = '#7a2119', l = 384, h = 96, taille = 64, cadre: bord = true } = {}) {
+    return peindre(`${t}|${fond}|${encre}|${l}|${h}`, l, h, (k) => {
+      if (fond) { aplat(k, fond, -3, -3, l + 6, h + 6); if (bord) { k.strokeStyle = encre; k.lineWidth = 4; k.strokeRect(7, 7, l - 14, h - 14); } }
+      texte(k, t, l / 2, h / 2 + 3, taille, l - 40, encre); if (fond) usure(k, hasard(t.length * 97 + l), l, h, 24);
+    });
+  }
+  return {
+    uniforms: communs, commun, communAjoure, materiau, commencerNiveau, peindre, finirNiveau, texte: texteEnRegion,
+    outils: { aplat, disque, forme, texte, usure, arcs, hasard, peindreBallon },
+    detruire() { carte.dispose(); commun.dispose(); communAjoure.dispose(); },
+  };
 }

@@ -19,12 +19,14 @@ const FACES = { // coin, droite, haut, vus de face
   '+y': (a) => [[a[0], a[4], a[5]], [a[3], a[4], a[5]], [a[3], a[4], a[2]], [a[0], a[4], a[2]]],
   '-y': (a) => [[a[0], a[1], a[2]], [a[3], a[1], a[2]], [a[3], a[1], a[5]], [a[0], a[1], a[5]]],
 };
+// Une région est un nom de REGIONS, ou le tableau rendu par socle.peindre() et socle.texte().
+const regionDe = (r) => (!r ? null : Array.isArray(r) ? r : REGIONS[r]);
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const mix = (a, b, t) => a + (b - a) * t;
 
 export class Lot {
   constructor(occulteurs) {
-    this.pos = []; this.nor = []; this.uv = []; this.cou = []; this.couche = []; this.bord = []; this.emis = []; this.bri = []; this.idx = [];
+    this.pos = []; this.nor = []; this.uv = []; this.cou = []; this.couche = []; this.bord = []; this.emis = []; this.idx = [];
     this.occulteurs = occulteurs || null;
     this.matrice = null;
     this.n = 0;
@@ -43,14 +45,14 @@ export class Lot {
       const a = new THREE.Vector3(...p).applyMatrix4(this.matrice), d = new THREE.Vector3(...n).transformDirection(this.matrice);
       q = [a.x, a.y, a.z]; m = [d.x, d.y, d.z];
     }
-    this.pos.push(...q); this.nor.push(...m); this.uv.push(u, v); this.cou.push(...c);
-    this.couche.push(o.couche); this.bord.push(...b); this.emis.push(...o.emis); this.bri.push(o.brillant);
+    this.pos.push(...q); this.nor.push(...m); this.uv.push(u, v); this.cou.push(c[0], c[1], c[2], o.brillant || 0);
+    this.couche.push(o.couche); this.bord.push(...b); this.emis.push(...o.emis);
     return this.n++;
   }
 
   // Quadrilatère : bas gauche, bas droite, haut droite, haut gauche, vus de face.
   quad(p00, p10, p11, p01, opt = {}) {
-    const region = opt.region ? REGIONS[opt.region] : null;
+    const region = regionDe(opt.region);
     const nomCouche = region ? region[0] : (opt.couche || 'uni');
     const o = { couche: COUCHES[nomCouche], emis: opt.emis || [0, 0], brillant: opt.brillant || 0 };
     const L = dist(p00, p10), H = dist(p00, p01), pas = opt.pas || 0.7;
@@ -106,7 +108,7 @@ export class Lot {
     const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), axe = B.clone().sub(A), L = axe.length(); axe.normalize();
     const u = new THREE.Vector3(Math.abs(axe.y) > 0.9 ? 1 : 0, Math.abs(axe.y) > 0.9 ? 0 : 1, 0).cross(axe).normalize(), v = axe.clone().cross(u);
     const n = opt.cotes || 8, r2 = opt.r2 ?? r, c = teinte(opt.couleur || '#fff');
-    const region = opt.region ? REGIONS[opt.region] : null;
+    const region = regionDe(opt.region);
     const nom = region ? region[0] : (opt.couche || 'metal'), o = { couche: COUCHES[nom], emis: opt.emis || [0, 0], brillant: 0 }, ech = PAS[nom] || 1;
     const nl = Math.max(1, Math.ceil(L / (opt.pas || 1.2))), base = this.n;
     for (let j = 0; j <= nl; j++) for (let i = 0; i <= n; i++) {
@@ -133,7 +135,7 @@ export class Lot {
 
   sphere(c, r, opt = {}) {
     const nu = opt.cotes || 12, nv = Math.ceil(nu * 0.66), coul = teinte(opt.couleur || '#fff'), base = this.n;
-    const region = REGIONS[opt.region || 'ballon'], uni = opt.couche;
+    const region = regionDe(opt.region || 'ballon'), uni = opt.couche;
     const o = { couche: uni ? COUCHES[uni] : COUCHES[region[0]], emis: opt.emis || [0, 0], brillant: 0 }, tour = opt.tour || 0, ap = opt.aplati || 1;
     for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
       const a = i / nu * Math.PI * 2 + tour, b = j / nv * Math.PI - Math.PI / 2, d = [Math.cos(b) * Math.cos(a), Math.sin(b), -Math.cos(b) * Math.sin(a)];
@@ -156,24 +158,30 @@ export class Lot {
     }
   }
 
-  maillage(materiau, cuisson, sonde) {
+  // sonde : lumière d'un seul point pour tout l'objet, afin qu'il puisse bouger.
+  geometrie(cuisson, sonde) {
     const g = new THREE.BufferGeometry(), n = this.n;
     const f = (nom, a, k) => g.setAttribute(nom, new THREE.Float32BufferAttribute(a, k));
-    const A = new Float32Array(n * 3), B = new Float32Array(n * 3), C = new Float32Array(n), Z = new Float32Array(n);
-    if (cuisson) cuisson.cuire(this.pos, this.nor, A, B, C, Z);
-    else if (sonde) for (let i = 0; i < n; i++) {
-      const k = 0.72 + 0.28 * this.nor[i * 3 + 1] + 0.1 * this.nor[i * 3];
-      for (let j = 0; j < 3; j++) { A[i * 3 + j] = sonde.A[j] * k; B[i * 3 + j] = sonde.B[j] * k; }
-    }
-    f('position', this.pos, 3); f('normal', this.nor, 3); f('uv', this.uv, 2); f('couleur', this.cou, 3); f('couche', this.couche, 1);
-    f('bord', this.bord, 4); f('emis', this.emis, 2); f('brillant', this.bri, 1);
-    f('lumA', A, 3); f('lumB', B, 3); f('lumC', C, 1); f('soleil', Z, 1);
+    const A = new Float32Array(n * 3), B = new Float32Array(n * 3), V = new Float32Array(n * 4), Z = new Float32Array(n * 4);
+    for (let i = 0; i < n; i++) { Z[i * 4 + 2] = this.emis[i * 2]; Z[i * 4 + 3] = this.emis[i * 2 + 1]; }
+    if (!sonde) cuisson.cuire(this.pos, this.nor, A, B, V, Z);
+    f('position', this.pos, 3); f('normal', this.nor, 3); f('uv', this.uv, 2); f('couleur', this.cou, 4); f('couche', this.couche, 1);
+    f('bord', this.bord, 4); f('lumA', A, 3); f('lumB', B, 3); f('lumV', V, 4); f('zonage', Z, 4);
+    if (sonde) appliquerSonde(g, sonde);
     g.setIndex(this.idx);
     g.computeBoundingSphere();
-    const m = new THREE.Mesh(g, materiau);
-    m.matrixAutoUpdate = true;
-    return m;
+    return g;
   }
+}
+
+export function appliquerSonde(g, s) {
+  const n = g.attributes.normal, { lumA, lumB, lumV, zonage } = g.attributes;
+  for (let i = 0; i < n.count; i++) {
+    const k = 0.78 + 0.25 * n.getY(i) + 0.1 * n.getX(i);
+    lumA.setXYZ(i, s.A[0] * k, s.A[1] * k, s.A[2] * k); lumB.setXYZ(i, s.B[0] * k, s.B[1] * k, s.B[2] * k);
+    lumV.setXYZW(i, s.V[0] * k, s.V[1] * k, s.V[2] * k, s.V[3] * k); zonage.setX(i, s.zone); zonage.setY(i, s.voisine);
+  }
+  lumA.needsUpdate = lumB.needsUpdate = lumV.needsUpdate = zonage.needsUpdate = true;
 }
 
 // --- Lumière précalculée -------------------------------------------------------------
@@ -187,7 +195,9 @@ function touche(b, ox, oy, oz, ix, iy, iz, tMax) { // renvoie la distance d'entr
 }
 const inv = (x) => 1 / (Math.abs(x) < 1e-6 ? 1e-6 : x);
 
-export function creerCuisson(occulteurs, lumieres, ambiances, soleil) {
+// lumieres : { p, c, i, r, k, zone, neon }. zoneEn(x, y, z) → numéro de zone.
+// Chaque sommet garde les îlots de sa zone (A), ses néons (B) et la zone voisine la plus présente (V).
+export function creerCuisson(occulteurs, lumieres, zoneEn, ambianceNeon) {
   // Rétrécit un peu les volumes pour qu'une face ne se fasse pas d'ombre à elle-même.
   const occ = occulteurs.map((b) => [b[0] + 0.012, b[1] - 0.02, b[2] + 0.012, b[3] - 0.012, b[4] - 0.012, b[5] - 0.012]);
   for (const l of lumieres) {
@@ -200,7 +210,6 @@ export function creerCuisson(occulteurs, lumieres, ambiances, soleil) {
   for (const b of occ) for (let x = Math.floor((b[0] - R) / C); x <= Math.floor((b[3] + R) / C); x++) for (let z = Math.floor((b[2] - R) / C); z <= Math.floor((b[5] + R) / C); z++) {
     const k = cle(x, z); if (!cases.has(k)) cases.set(k, []); cases.get(k).push(b);
   }
-  const occSol = occ.filter((b) => b[0] > 0.3 && b[2] > 0.05 && b[3] < 34.05 && b[5] < 22.05);
   const D = [], nd = 16;
   for (let i = 0; i < nd; i++) { const y = 1 - (i + 0.5) / nd * 0.96, r = Math.sqrt(1 - y * y), a = i * 2.39996; D.push([Math.cos(a) * r, y, Math.sin(a) * r]); }
 
@@ -234,9 +243,26 @@ export function creerCuisson(occulteurs, lumieres, ambiances, soleil) {
     return l.i * k * f * f / (1 + d2 * (l.k ?? 0.12));
   }
 
-  function ambiance(x, z) { for (const a of ambiances) if (x >= a.rect[0] && x <= a.rect[2] && z >= a.rect[1] && z <= a.rect[3]) return a; return ambiances[ambiances.length - 1]; }
+  // Contributions d'un point : { A, B, V, zone, voisine }
+  function recevoir(x, y, z, nx, ny, nz, zone, avecNormale) {
+    const h = 0.8 + 0.2 * ny, A = [0, 0, 0], am = ambianceNeon[zone], B = [am[0] * h, am[1] * h, am[2] * h], autres = new Map();
+    for (const l of lumieres) {
+      const q = directe(l, x, y, z, nx, ny, nz, avecNormale) * (avecNormale ? 1 : 0.7); if (q <= 0) continue;
+      let t;
+      if (l.zone === zone) t = l.neon ? B : A;
+      else {
+        if (!autres.has(l.zone)) autres.set(l.zone, [0, 0, 0, 0]);
+        t = autres.get(l.zone);
+        if (l.neon) { t[3] += q; continue; }
+      }
+      t[0] += l.c[0] * q; t[1] += l.c[1] * q; t[2] += l.c[2] * q;
+    }
+    let V = [0, 0, 0, 0], voisine = zone, max = 0;
+    for (const [id, t] of autres) { const m = t[0] + t[1] + t[3]; if (m > max) { max = m; V = t; voisine = id; } }
+    return { A, B, V, zone, voisine };
+  }
 
-  function cuire(pos, nor, A, B, CC, Z) {
+  function cuire(pos, nor, A, B, V, Z) {
     const memo = new Map();
     for (let i = 0, n = pos.length / 3; i < n; i++) {
       const nx = nor[i * 3], ny = nor[i * 3 + 1], nz = nor[i * 3 + 2];
@@ -244,40 +270,41 @@ export function creerCuisson(occulteurs, lumieres, ambiances, soleil) {
       const k = `${Math.round(x * 100)},${Math.round(y * 100)},${Math.round(z * 100)},${Math.round(nx * 9)},${Math.round(ny * 9)},${Math.round(nz * 9)}`;
       let v = memo.get(k);
       if (!v) {
-        const ao = occlusion(x, y, z, nx, ny, nz), am = ambiance(x, z), h = 0.8 + 0.2 * ny;
-        const a = am.A.map((c) => c * h), b = am.B.map((c) => c * h); let c = 0;
-        for (const l of lumieres) {
-          const q = directe(l, x, y, z, nx, ny, nz, true); if (q <= 0) continue;
-          if (l.canal === 'C') { c += q; continue; }
-          const t = l.canal === 'A' ? a : b; t[0] += l.c[0] * q; t[1] += l.c[1] * q; t[2] += l.c[2] * q;
-        }
-        let s = 0;
-        if (x > 0 && x < 34 && z > 0 && z < 22) {
-          const nl = -(nx * soleil[0] + ny * soleil[1] + nz * soleil[2]);
-          if (nl > 0.05) {
-            const ix = inv(-soleil[0]), iy = inv(-soleil[1]), iz = inv(-soleil[2]);
-            s = Math.min(1, nl * 1.7);
-            for (const o of occSol) if (touche(o, x, y, z, ix, iy, iz, 60) >= 0) { s = 0; break; }
-          }
-        }
-        v = [a[0] * ao, a[1] * ao, a[2] * ao, b[0] * ao, b[1] * ao, b[2] * ao, c * ao, s * (0.35 + 0.65 * ao)];
+        v = recevoir(x, y, z, nx, ny, nz, zoneEn(x + nx * 0.05, y, z + nz * 0.05), true);
+        const clair = v.A[0] + v.A[1] + v.V[0] + v.V[3] + v.B[0] > 0.004 ? occlusion(x, y, z, nx, ny, nz) : 1; // inutile dans le noir
+        for (const t of [v.A, v.B, v.V]) for (let j = 0; j < t.length; j++) t[j] *= clair;
         memo.set(k, v);
       }
-      for (let j = 0; j < 3; j++) { A[i * 3 + j] = v[j]; B[i * 3 + j] = v[3 + j]; }
-      CC[i] = v[6]; Z[i] = v[7];
+      for (let j = 0; j < 3; j++) { A[i * 3 + j] = v.A[j]; B[i * 3 + j] = v.B[j]; }
+      for (let j = 0; j < 4; j++) V[i * 4 + j] = v.V[j];
+      Z[i * 4] = v.zone; Z[i * 4 + 1] = v.voisine;
     }
   }
 
   const sondes = new Map();
   function sonde(x, y, z) {
-    const k = `${Math.round(x * 2)},${Math.round(y * 2)},${Math.round(z * 2)}`;
-    let v = sondes.get(k);
-    if (!v) {
-      const am = ambiance(x, z); v = { A: [...am.A], B: [...am.B], C: 0 };
-      for (const l of lumieres) { const q = directe(l, x, y, z, 0, 0, 0, false) * 0.7; if (q <= 0) continue; if (l.canal === 'C') v.C += q; else for (let j = 0; j < 3; j++) v[l.canal][j] += l.c[j] * q; }
-      sondes.set(k, v);
-    }
-    return v;
+    const k = `${Math.round(x * 4)},${Math.round(y * 4)},${Math.round(z * 4)}`;
+    if (!sondes.has(k)) sondes.set(k, recevoir(x, y, z, 0, 0, 0, zoneEn(x, y, z), false));
+    return sondes.get(k);
   }
-  return { cuire, sonde };
+
+  // Pour un personnage : ce qui l'éclaire de face et ce qui ne fait que le découper, vu de la caméra.
+  function personnage(x, z, cam, niveaux) {
+    const face = [0, 0, 0], contre = [0, 0, 0], cx = cam.x - x, cz = cam.z - z, cl = Math.hypot(cx, cz) || 1;
+    for (const l of lumieres) {
+      const allume = l.neon ? niveaux[l.zone].y : niveaux[l.zone].x; if (allume <= 0) continue;
+      const q = directe(l, x, 1.3, z, 0, 0, 0, false) * allume; if (q <= 0) continue;
+      const dx = l.p[0] - x, dz = l.p[2] - z, d = Math.hypot(dx, dz) || 1, a = (dx * cx + dz * cz) / (d * cl); // 1 : la lumière vient de notre côté
+      const f = Math.max(0.006, Math.min(1, a * 0.7 + 0.35)), b = Math.max(0, Math.min(1, 0.5 - a));
+      for (let j = 0; j < 3; j++) { face[j] += l.c[j] * q * f * 0.75; contre[j] += l.c[j] * q * b * 1.6; }
+    }
+    return { face, contre };
+  }
+  // Rien de fixe entre a et b ? (halos)
+  function libre(a, b) {
+    const ix = inv(b.x - a.x), iy = inv(b.y - a.y), iz = inv(b.z - a.z);
+    for (const o of occ) if (touche(o, a.x, a.y, a.z, ix, iy, iz, 0.97) >= 0) return false;
+    return true;
+  }
+  return { cuire, sonde, personnage, libre };
 }

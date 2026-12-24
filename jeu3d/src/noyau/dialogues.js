@@ -1,13 +1,13 @@
 // Dialogues : ouverture, compte à rebours, jet, effets. L'affichage est ailleurs.
 import { REGLAGES } from './constantes.js';
-import { EVENEMENTS, FACE_A_FACE, TEXTES } from './dialogues-donnees.js';
+import { TEXTES } from './textes.js';
 import { calculerChance } from './chances.js';
 
 const R = REGLAGES.dialogue;
 const NON_JOUABLE = { poursuite: true, face: true };
 
 export function creerDialogues(contexte) {
-  const { bus, etat, donnees, options, entrees } = contexte;
+  const { bus, etat, options, entrees } = contexte;
   let jets = null, jetForce = null;
   let dernier = -Infinity, faces = 0, defilement = 0;
   let cible = 1; // échelle de temps visée
@@ -16,8 +16,8 @@ export function creerDialogues(contexte) {
     // null, ou { id, type, choix, duree, restant, phase: 'choix' | 'resultat', selection, resultat }
     courant: null,
     init() {
-      bus.on('partie:preparer', () => {
-        jets = contexte.alea.deriver('jets');
+      bus.on('niveau:charger', () => {
+        jets = contexte.alea.deriver(`jets:${etat.niveau}:${etat.essai}`);
         jetForce = null; dernier = -Infinity; faces = 0;
         dialogues.courant = null; cible = 1; etat.echelleTemps = 1;
       });
@@ -29,13 +29,14 @@ export function creerDialogues(contexte) {
     ouvrirFace(force = false) {
       if (dialogues.courant || etat.phase !== 'jeu') return false;
       if (!contexte.philippe.preparerFace(force)) return false;
-      const { repliques } = FACE_A_FACE;
-      ouvrir('face', 'face', FACE_A_FACE, repliques[Math.min(faces++, repliques.length - 1)], R.dureeFace);
+      const { FACE_A_FACE: fiche } = contexte.dialoguesNiveau, { repliques } = fiche;
+      ouvrir('face', 'face', fiche, repliques[Math.min(faces++, repliques.length - 1)], R.dureeFace);
       return true;
     },
     ouvrirEvenement(id) {
-      if (dialogues.courant || etat.phase !== 'jeu' || !EVENEMENTS[id]) return false;
-      ouvrir(id, 'evenement', EVENEMENTS[id], EVENEMENTS[id].replique, R.dureeEvenement);
+      const fiche = contexte.dialoguesNiveau.EVENEMENTS[id];
+      if (dialogues.courant || etat.phase !== 'jeu' || etat.cache || !fiche) return false;
+      ouvrir(id, 'evenement', fiche, fiche.replique, R.dureeEvenement);
       return true;
     },
     choisir(i) { // clavier : i de 0 à 3
@@ -103,7 +104,7 @@ export function creerDialogues(contexte) {
     dernier = etat.temps;
     changerEchelle(1);
     if (d.type === 'face') contexte.philippe.faceFermee();
-    for (const effet of d.resultat.effets) appliquer(effet);
+    contexte.effets.appliquer(d.resultat.effets);
     bus.emit('dialogue:ferme', { id: d.id }); // après les effets : Jacques peut déjà viser
   }
 
@@ -148,10 +149,10 @@ export function creerDialogues(contexte) {
   }
 
   function chercherEvenement() {
-    if (etat.temps - dernier < R.delaiEvenement) return;
+    if (etat.temps - dernier < R.delaiEvenement || etat.cache || contexte.objectifs.saisie || contexte.objectifs.enAction) return;
     const { position } = contexte.joueur;
     for (let i = 0; i < etat.evenementsTires.length; i++) {
-      const id = etat.evenementsTires[i], r = donnees.evenements[id].rect;
+      const id = etat.evenementsTires[i], r = contexte.donnees.evenements[id].rect;
       if (position.x < r[0] || position.x > r[2] || position.z < r[1] || position.z > r[3]) continue;
       if (dejaJoue(id) || NON_JOUABLE[contexte.philippe.etat] || contexte.philippe.aVue(R.distancePhilippe)) continue;
       dialogues.ouvrirEvenement(id);
@@ -161,38 +162,6 @@ export function creerDialogues(contexte) {
   function dejaJoue(id) {
     for (let i = 0; i < etat.evenementsJoues.length; i++) if (etat.evenementsJoues[i].id === id) return true;
     return false;
-  }
-
-  // ------------------------------------------------ effets (A7)
-  function appliquer([nom, a, b]) {
-    const { joueur, philippe, jacques, objectifs } = contexte;
-    switch (nom) {
-      case 'stat': changerStat(a, b); break;
-      case 'objet': if (!objectifs.recevoirObjet(a)) changerStat('chance', 1); break;
-      case 'indice': if (!objectifs.recevoirIndice(a)) changerStat('chance', 1); break;
-      case 'perdre': objectifs.consommer(a); break;
-      case 'bruit': {
-        const { x, z } = joueur.position;
-        bus.emit('bruit', { position: { x, y: 0, z }, rayon: a, source: 'dialogue' });
-        break;
-      }
-      case 'souffle': joueur.changerSouffle(a / 100); break;
-      case 'lenteur': joueur.ralentir(a); break;
-      case 'etourdi': philippe.etourdir(a); break;
-      case 'philippe-leurre': philippe.leurrer(a, b); break;
-      case 'philippe-alerte': philippe.alerter(); break;
-      case 'charge': philippe.charger(); break;
-      case 'jacques-lance': jacques.lancer(); break;
-      default: console.error(`Effet inconnu : ${nom}`);
-    }
-  }
-
-  function changerStat(stat, delta) {
-    const avant = etat.stats[stat];
-    const apres = Math.min(REGLAGES.chance.statMax, Math.max(REGLAGES.chance.statMin, avant + delta));
-    if (apres === avant) return;
-    etat.stats[stat] = apres;
-    bus.emit('stat:change', { stat, avant, apres });
   }
 
   return dialogues;

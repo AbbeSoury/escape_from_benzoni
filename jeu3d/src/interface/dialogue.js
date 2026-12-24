@@ -1,5 +1,5 @@
 // Vue des dialogues : récit à gauche, choix à droite, le centre reste libre pour voir l'adversaire.
-import { CARACS, TEXTES } from '../noyau/dialogues-donnees.js';
+import { CARACS, TEXTES } from '../noyau/textes.js';
 import { el, ecrire, typo } from './dom.js';
 
 export function creerVueDialogue(contexte) {
@@ -65,7 +65,7 @@ export function creerVueDialogue(contexte) {
       bus.on('dialogue:ouvert', ouvrir);
       bus.on('dialogue:resultat', conclure);
       bus.on('dialogue:ferme', cacher);
-      bus.on('partie:preparer', cacher);
+      bus.on('niveau:charger', cacher);
       bus.on('partie:gameover', cacher);
     },
     update() {

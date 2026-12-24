@@ -4,9 +4,9 @@
 const SILENCE = 0.0001;
 const VOIX_MAX = 24;
 
-function creerImpulsion(ctx, hasard) {
-  // Grande salle carrelée de béton : 2,2 s, aigus absorbés plus vite que les graves.
-  const n = Math.floor(ctx.sampleRate * 2.2);
+function creerImpulsion(ctx, hasard, duree) {
+  // Les aigus sont absorbés plus vite que les graves.
+  const n = Math.floor(ctx.sampleRate * duree);
   const tampon = ctx.createBuffer(2, n, ctx.sampleRate);
   for (let c = 0; c < 2; c++) {
     const d = tampon.getChannelData(c);
@@ -40,7 +40,7 @@ function creerBruit(ctx, hasard, brun) {
 export function creerSynthese(ctx, hasard) {
   const blanc = creerBruit(ctx, hasard, false);
   const brun = creerBruit(ctx, hasard, true);
-  const impulsion = creerImpulsion(ctx, hasard);
+  const impulsions = [0.45, 1.3, 3].map((duree) => ({ duree, tampon: creerImpulsion(ctx, hasard, duree) }));
   const actives = new Set();
   let hauteur = 1; // moins de 1 quand le temps ralentit
 
@@ -53,7 +53,7 @@ export function creerSynthese(ctx, hasard) {
     voix.sources.length = voix.noeuds.length = 0;
   }
 
-  function creerVoix(nom, destination, gain, priorite, h) {
+  function creerVoix(nom, destination, gain, priorite, h, attaqueMin) {
     const sortie = ctx.createGain();
     sortie.gain.value = gain;
     sortie.connect(destination);
@@ -70,18 +70,21 @@ export function creerSynthese(ctx, hasard) {
         return source;
       },
 
-      enveloppe(t, d, g, attaque = 0.004) {
+      // `tenue` : part de la durée passée à plein volume avant l'extinction.
+      enveloppe(t, d, g, attaque = 0.004, tenue = 0) {
         const e = voix.suivre(ctx.createGain());
-        const a = Math.min(attaque, d * 0.5);
+        const a = Math.min(Math.max(attaque, attaqueMin), d * 0.5);
         e.gain.setValueAtTime(0, t);
         e.gain.linearRampToValueAtTime(g, t + a);
+        if (tenue) e.gain.setValueAtTime(g, t + Math.max(a, d * tenue));
         e.gain.exponentialRampToValueAtTime(SILENCE, t + d);
         e.connect(sortie);
         return e;
       },
 
       // Son à hauteur définie, qui glisse de f à f1.
-      ton({ type = 'sine', f, f1 = f, t = 0, d, g, attaque, filtre }) {
+      ton({ type = 'sine', f, f1 = f, t = 0, d, g, attaque, tenue, filtre }) {
+        d = Math.max(d, attaqueMin * 2);
         const t0 = ctx.currentTime + t;
         const o = ctx.createOscillator();
         o.type = type;
@@ -93,13 +96,14 @@ export function creerSynthese(ctx, hasard) {
           queue.type = 'lowpass'; queue.frequency.value = filtre * h;
           o.connect(queue);
         }
-        queue.connect(voix.enveloppe(t0, d, g, attaque));
+        queue.connect(voix.enveloppe(t0, d, g, attaque, tenue));
         voix.lancer(o, t0, d + 0.02);
         return voix;
       },
 
       // Bruit blanc filtré, dont le filtre glisse de f à f1.
-      bruit({ type = 'bandpass', f, f1 = f, q = 1, t = 0, d, g, attaque }) {
+      bruit({ type = 'bandpass', f, f1 = f, q = 1, t = 0, d, g, attaque, tenue }) {
+        d = Math.max(d, attaqueMin * 2);
         const t0 = ctx.currentTime + t;
         const s = ctx.createBufferSource();
         s.buffer = blanc; s.loop = true; s.playbackRate.value = h;
@@ -107,17 +111,17 @@ export function creerSynthese(ctx, hasard) {
         filtre.type = type; filtre.Q.value = q;
         filtre.frequency.setValueAtTime(f * h, t0);
         if (f1 !== f) filtre.frequency.exponentialRampToValueAtTime(f1 * h, t0 + d);
-        s.connect(filtre).connect(voix.enveloppe(t0, d, g, attaque));
+        s.connect(filtre).connect(voix.enveloppe(t0, d, g, attaque, tenue));
         voix.lancer(s, t0, d + 0.02);
         return voix;
       },
 
       // Marmonnement sans mots : une syllabe toutes les 0,14 s environ.
-      parole({ texte = '', base, timbre = 1, g }) {
+      parole({ texte = '', base, timbre = 1, g, t: retard = 0, syllabes = 3 }) {
         const lettres = texte.replace(/[^\p{L}]/gu, '');
         const crie = lettres.length > 3 && lettres === lettres.toUpperCase();
-        const n = Math.min(22, Math.max(3, Math.round(lettres.length / 3)));
-        const t0 = ctx.currentTime + 0.02;
+        const n = Math.min(22, Math.max(syllabes, Math.round(lettres.length / 3)));
+        const t0 = ctx.currentTime + 0.02 + retard;
         const o = ctx.createOscillator();
         o.type = 'sawtooth';
         const env = voix.suivre(ctx.createGain());
@@ -159,24 +163,25 @@ export function creerSynthese(ctx, hasard) {
   }
 
   return {
-    impulsion, brun, varier,
+    impulsions, blanc, brun, varier,
     definirHauteur(h) { hauteur = h; },
 
     // Renvoie la voix, ou null si la place manque pour un son peu important.
-    jouer(nom, destination, recette, { gain = 1, priorite = 1, params = {}, noeuds = [], ralentie = true } = {}) {
+    jouer(nom, destination, recette, { gain = 1, priorite = 1, params = {}, noeuds = [], ralentie = true, attaqueMin = 0 } = {}) {
       if (actives.size >= VOIX_MAX) {
         const sacrifiee = [...actives].find((v) => v.priorite < priorite);
         if (!sacrifiee) { for (const n of noeuds) n.disconnect(); return null; }
         terminer(sacrifiee);
       }
-      const voix = creerVoix(nom, destination, gain, priorite, ralentie ? hauteur : 1);
+      const voix = creerVoix(nom, destination, gain, priorite, ralentie ? hauteur : 1, attaqueMin);
       voix.noeuds.push(...noeuds);
       actives.add(voix);
       recette(voix, params, varier);
       return voix;
     },
 
-    couper(nom, duree) { for (const v of actives) if (v.nom === nom) v.couper(duree); },
+    // `nom` : un nom, ou un ensemble de noms.
+    couper(nom, duree) { for (const v of actives) if (nom.has ? nom.has(v.nom) : v.nom === nom) v.couper(duree); },
     toutCouper() { for (const v of [...actives]) terminer(v); },
     compter: () => actives.size,
     sourcesActives() { let n = 0; for (const v of actives) n += v.restantes; return n; },
@@ -184,17 +189,20 @@ export function creerSynthese(ctx, hasard) {
   };
 }
 
-const suite = (n, fn) => { for (let i = 0; i < n; i++) fn(i); };
+export const suite = (n, fn) => { for (let i = 0; i < n; i++) fn(i); };
 
 // Chaque recette reçoit (voix, paramètres, varier). Temps en secondes, gains crête approximatifs.
 export const SONS = {
   // Philippe
-  pasPhilippe(v, { course }, varier) {
+  pasPhilippe(v, { course, sol }, varier) {
     const f = varier(course ? 82 : 95);
     v.ton({ f, f1: 38, d: course ? 0.2 : 0.24, g: course ? 1 : 0.8 });
     v.bruit({ type: 'lowpass', f: varier(course ? 900 : 650), d: 0.09, g: course ? 0.7 : 0.5 });
     v.bruit({ f: varier(1500), q: 2, t: 0.05, d: 0.06, g: 0.16 });
     suite(2, (i) => v.ton({ type: 'triangle', f: varier(3300 + i * 700), t: 0.1 + i * varier(0.045, 0.2), d: 0.05, g: 0.13 }));
+    if (sol === 'metal') v.ton({ type: 'triangle', f: varier(310), d: 0.35, g: 0.3 });
+    if (sol === 'carrelage') v.bruit({ f: varier(2600), q: 2, d: 0.05, g: 0.35 });
+    if (sol === 'parquet') v.ton({ type: 'triangle', f: varier(190), f1: 150, t: 0.04, d: 0.14, g: 0.2 });
   },
   porteClaque(v) {
     v.ton({ f: 72, f1: 28, d: 1.1, g: 1 });
