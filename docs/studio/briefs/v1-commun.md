@@ -270,7 +270,7 @@ Ajoutés. Émis par G et écoutés par R, S et l'interface, sauf mention. Ceux d
 ## C11. Son (S)
 
 - **Par zone** : lire `sol` et une réverbération calculée sur le volume (surface × `hauteur`), plus de table par nom de zone.
-- **Ambiance par niveau**, sans mélodie : -3, salle vide, ballast, bois qui travaille ; -2, gouttes, tuyaux, chaudière au loin ; -1, transformateur, ventilation, verre qui vibre. La musique n'entre qu'en `poursuite`, et filtrée très bas au bilan.
+- **Ambiance par niveau**, sans mélodie : -3, salle vide, ballast, bois qui travaille ; -2, gouttes, tuyaux, chaudière au loin ; -1, transformateur, ventilation, verre qui vibre. La musique, filtrée, accompagne toute la partie (retour de Jules sur la V1 : elle lui manquait) : elle monte avec le stress, se retire en `soupcon`, à l'écoute, à la fouille et pendant `silence`, s'ouvre en `poursuite`, et reste très sourde au bilan.
 - **Philippe** : sifflotement de 5 notes, faux d'un quart de ton, localisé, étouffé par les murs. Il s'arrête net 0,3 s avant l'écoute. Chronomètre audible à moins de 8 m.
 - **Joueur** : cœur dès 40, souffle dès 70, étouffés dans une cachette. Clic de lampe ; grésillement très faible au vacillement.
 - **Incidents** : un son par id. `silence` coupe toute l'ambiance en 0,1 s puis la rend en 2 s. `echo` rejoue le dernier pas du joueur 0,35 s après lui.
