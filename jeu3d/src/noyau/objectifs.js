@@ -339,6 +339,10 @@ export function creerObjectifs(contexte) {
   function positionMoteur(id) { // celle de l'interaction qui le lance
     const contient = (effets) => (effets || AUCUN).some((e) => e[0] === 'moteur' && e[1] === id);
     const i = interactions.find(({ def }) => contient(def.effets) || (def.cas || AUCUN).some((c) => contient(c.effets)));
+    if (!i) { // lancé par la fin d'un autre moteur : même place que lui
+      const { moteurs } = contexte.donnees;
+      return positionMoteur(Object.keys(moteurs).find((m) => contient(moteurs[m].fin)));
+    }
     return { ...i.position };
   }
   function bruitMoteur({ x, z }, rayon) {

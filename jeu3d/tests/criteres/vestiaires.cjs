@@ -40,7 +40,7 @@ module.exports = {
   },
   'V8 textes sans ambiguïté': async ({ p }) => {
     const mots = await p.ev(async () => { // tout le texte du jeu, y compris décor et interface
-      const t = []; for (const f of ['noyau/dialogues-donnees.js', 'noyau/dialogues/commun.js', 'noyau/dialogues/incidents.js', 'noyau/dialogues/terrain.js', 'noyau/dialogues/vestiaires.js', 'noyau/dialogues/salles.js', 'noyau/dialogues/hall.js', 'monde/niveaux/terrain-donnees.js', 'monde/niveaux/vestiaires-donnees.js', 'monde/niveaux/salles-donnees.js', 'monde/niveaux/hall-donnees.js', 'monde/decors/hall.js']) t.push(...(await (await fetch(`/jeu3d/src/${f}`)).text()).split('\n').filter((l) => !/^\s*\/\//.test(l)));
+      const t = []; for (const f of ['noyau/dialogues-donnees.js', 'noyau/dialogues/commun.js', 'noyau/dialogues/incidents.js', 'noyau/dialogues/prologue.js', 'noyau/dialogues/terrain.js', 'noyau/dialogues/vestiaires.js', 'noyau/dialogues/salles.js', 'noyau/dialogues/hall.js', 'monde/niveaux/prologue-donnees.js', 'monde/niveaux/terrain-donnees.js', 'monde/niveaux/vestiaires-donnees.js', 'monde/niveaux/salles-donnees.js', 'monde/niveaux/hall-donnees.js', 'monde/decors/hall.js', 'monde/decors/prologue.js']) t.push(...(await (await fetch(`/jeu3d/src/${f}`)).text()).split('\n').filter((l) => !/^\s*\/\//.test(l)));
       return t.filter((l) => /(^|[^a-zà-ü])(nue?s?|déshabill\w*|dévêtu\w*|slip|caleçon|culotte|sexe\w*|sexy|sensuel\w*|caress\w*|bais(?:er|ers|é)|fess\w+|érotiq\w*|pervers\w*|corps|poitrine|cuisse\w*|torse|excit\w*|douche ensemble|masser?|intime\w*)(?=[^a-zà-ü]|$)/i.test(l)).map((l) => l.trim().slice(0, 160));
     });
     const connus = mots.filter((l) => !/mains nues/.test(l));

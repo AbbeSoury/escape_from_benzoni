@@ -14,6 +14,8 @@
   const BADGE = { id: 'badge-double', mode: 'E', fait: "e.objets.includes('badge') || e.objets.includes('badge-double')" }; // le vrai badge en dispense
   const PORTE = [O('cle-rideau'), BADGE, T('tableau-rideau', 'rideau-arme'), T('lecteur', 'rideau'), { mode: 'attendre', fait: "m('porte-hall') === 'ouverte'" }, ...APPEL, SORTIE];
   const SOLUTIONS = {
+    prologue: [{ id: 'fiche-coach', mode: 'lire', fait: 'e.drapeaux.fiche' }, T('armoire', 'armoire'), { mode: 'attendre', fait: "m('armoire') === 'ouverte'" }, { id: 'carnet', mode: 'lire', fait: 'e.drapeaux.carnet' },
+      { id: 'magneto', mode: 'E', fait: 'e.drapeaux.bande' }, { mode: 'attendre', fait: "m('porte-terrain') === 'ouverte'" }, SORTIE],
     'grande-porte': PORTE,
     'temps-libre': [T('chronometre', 'chrono'), ...PORTE], // troisième fin
     parking: [O('pied-de-biche'), O('telecommande'), T('porte-quai', 'quai'), T('portail', 'portail'), { mode: 'attendre', fait: "m('portail') === 'ouverte'" }, ...APPEL, VA(16.9, 17.6), VA(24, 16.8), SORTIE],
@@ -34,7 +36,7 @@
       { mode: 'attendre', fait: "m('porte-sortie') === 'ouverte'" }, SORTIE],
   };
   const DE = { courant: -3, manivelle: -3, escalier: -2, ascenseur: -2, clavier: -1, noir: -1, 'grande-porte': 0, parking: 0 };
-  const SORTIES = { ascenseur: [-1.6, 23.45], escalier: [37.2, 26.8], courant: [47.8, 29], manivelle: [47.8, 29], clavier: [-2, 19.4], noir: [-2, 19.4], 'grande-porte': [16.5, 22], 'temps-libre': [16.5, 22], parking: [36.5, 16.7] };
+  const SORTIES = { prologue: [12.8, 9.4], ascenseur: [-1.6, 23.45], escalier: [37.2, 26.8], courant: [47.8, 29], manivelle: [47.8, 29], clavier: [-2, 19.4], noir: [-2, 19.4], 'grande-porte': [16.5, 22], 'temps-libre': [16.5, 22], parking: [36.5, 16.7] };
 
   const lieu = (id) => { // position visée d'une interaction
     const { donnees: d, etat: e, collisions: c } = __jeu;

@@ -43,6 +43,7 @@ export function creerEffets(contexte) {
       case 'philippe-alerte': philippe.alerter(); break;
       case 'philippe-garde': philippe.garder(a); break;
       case 'philippe-zone': philippe.viserZone(a); break;
+      case 'incident': contexte.metteur.forcer(a); break;
       case 'jacques-lance': jacques.lancer(); break;
       default: console.error(`Effet inconnu : ${nom}`);
     }

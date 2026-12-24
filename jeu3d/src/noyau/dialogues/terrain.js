@@ -31,14 +31,14 @@ export const FACE_A_FACE = {
   repliques: [
     '« Te voilà. On avait dit : encore une petite série. »',
     '« Tu as signé pour une séance d’essai. L’essai n’est pas concluant. On recommence. »',
-    '« Personne ne quitte le terrain avant la fin. Il n’y a pas de fin. »',
+    '« Personne ne quitte le terrain. Demande aux onze autres. Tu marches dessus. »',
   ],
 };
 
 export const REPLIQUES = {
-  'debut': ['« Valentin. Je descends. »'],
-  'programme': ['« J’ai préparé un petit programme. Il dure toujours. »'],
-  'arrivee': ['« Je suis en bas. Qui a touché à mes plots ? »'],
+  'debut': ['« Numéro douze. Je descends. »'],
+  'programme': ['« J’ai préparé un petit programme. Onze l’ont commencé. »'],
+  'arrivee': ['« Je suis en bas. Qui a touché à mon armoire ? »'],
   'courant': ['« De la lumière. Bien. Je vais mieux te voir. »'],
   'porte': ['« Cette porte est pour ceux qui ont fini. Personne n’a fini. »'],
 };

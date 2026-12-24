@@ -782,7 +782,7 @@ export function creerAudio(contexte) {
       else {
         retirerFoyer(`moteur:${id}`, 0.5);
         jouer('arretMoteur', { position: p, reference: 6, gain: 1, priorite: 2 });
-        const dit = contexte.donnees?.moteurs?.[id]?.fin?.some(([effet]) => effet === 'dire');
+        const dit = contexte.donnees?.moteurs?.[id]?.fin?.some(([effet]) => effet === 'dire' || effet === 'annonce' || effet === 'moteur');
         if (!dit) sousTitre('[Le mécanisme s’arrête]', p);
       }
     },

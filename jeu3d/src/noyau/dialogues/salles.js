@@ -150,7 +150,7 @@ export const EVENEMENTS = {
 
 export const REPLIQUES = {
   'debut': ['« Dernier étage. Je n’ai jamais eu à monter jusqu’ici pour quelqu’un. »'],
-  'programme': ['« Il y a une porte au bout du couloir. Tu l’as vue. Elle aussi. »'],
+  'programme': ['« Il y a une porte au bout du couloir. Gérard l’a touchée. Du bout des doigts. »'],
   'arrivee': ['« J’ai fermé derrière moi. »'],
   'alarme': ['« Quelqu’un a remis le courant. Quelqu’un veut sortir. »'],
   'noir': ['« Tu as éteint. » Un temps. « Merci. Je connais les lieux. »'],

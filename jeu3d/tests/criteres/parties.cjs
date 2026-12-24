@@ -3,9 +3,16 @@ const { verifier } = require('../outils.cjs');
 const TITRES = { terrain: 'NIVEAU -2', vestiaires: 'NIVEAU -1', salles: 'REZ-DE-CHAUSSÉE' };
 const PERSISTANTS = ['sifflet', 'gourde', 'baskets', 'badge'];
 
-async function partie(neuve, graine, solutions, essaisMax = 15) {
+async function partie(neuve, graine, solutions, { intro = false, essaisMax = 15 } = {}) {
   const p = await neuve({ url: `/jeu3d/?debug=1&graine=${graine}` }), trace = [];
-  await p.entrer();
+  if (intro) { // jouée au clavier, elle mène au -3 sans rien changer à la partie
+    await p.entrer(); verifier(await p.ev(() => __jeu.etat.niveau) === 'prologue', "Pas d'introduction");
+    const b = await p.piloter({ solution: 'prologue' }, 200); verifier(b.phase === 'interlude', JSON.stringify(b)); trace.push(`intro ${b.fin.temps.toFixed(0)} s`);
+    verifier(await p.page.locator('.interlude h2').innerText() === 'NIVEAU -3' && !await p.page.locator('.interlude .court').innerText(), 'Interlude du -3');
+    await p.capture('interlude-prologue'); await p.ev(() => { while (__jeu.etat.phase === 'interlude') __jeu.avancer(0.05); return __verrou(); });
+    const e = await p.ev(() => ({ s: Object.values(__jeu.etat.stats).join(), o: __jeu.etat.objets.length, h: __jeu.etat.historique.niveaux.length, t: __jeu.etat.tempsTotal < 1, g: __jeu.etat.graine }));
+    verifier(e.s === '5,5,5,5,3' && !e.o && !e.h && e.t && e.g === graine, JSON.stringify(e));
+  } else await p.entrer('Passer l’intro');
   verifier(await p.ev(() => __jeu.etat.niveau) === 'terrain', 'La partie ne commence pas au -3');
   for (const solution of solutions) {
     let essais = 1, b;
@@ -46,7 +53,7 @@ async function partie(neuve, graine, solutions, essaisMax = 15) {
 }
 
 module.exports = {
-  'T2+V1+S2+C1+C3+C4+C6 partie entière : courant, escalier, clavier, grande porte': ({ neuve }) => partie(neuve, 1, ['courant', 'escalier', 'clavier', 'grande-porte']),
+  'T2+V1+S2+C1+C3+C4+C6 partie entière : introduction, courant, escalier, clavier, grande porte': ({ neuve }) => partie(neuve, 1, ['courant', 'escalier', 'clavier', 'grande-porte'], { intro: true }),
   'T2+V1+S2+C1+C3+C4+C6 partie entière : manivelle, ascenseur, noir, parking': ({ neuve }) => partie(neuve, 32, ['manivelle', 'ascenseur', 'noir', 'parking']),
   'T2+V1+S2+H2 partie entière : courant, escalier, noir, temps libre': ({ neuve }) => partie(neuve, 5, ['courant', 'escalier', 'noir', 'temps-libre']),
   'aucun ordre ne bloque la sortie': async ({ p }) => {

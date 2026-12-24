@@ -70,8 +70,8 @@ async function ouvrir(nav, base, { url = '/jeu3d/?debug=1&graine=7&qualite=haute
       const b = await l.boundingBox();
       await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
     },
-    async entrer() {
-      await p.clic('Entrer dans le gymnase');
+    async entrer(bouton = 'Entrer dans le gymnase') {
+      await p.clic(bouton);
       await page.waitForFunction(() => window.__jeu?.etat.phase === 'jeu' && document.pointerLockElement);
       await p.geler();
     },

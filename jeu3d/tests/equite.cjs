@@ -18,7 +18,7 @@ async function jouerParties(p, { parties, style, depart = 1, essaisMax = 8 }) {
   const lignes = [];
   for (let g = depart; g < depart + parties; g++) lignes.push(...await p.ev(async ([graine, options, max]) => {
     const sortie = [], ordre = graine % 2 ? ['courant', 'escalier', 'clavier', 'grande-porte'] : ['manivelle', 'ascenseur', 'noir', 'parking'];
-    __jeu.demarrer(graine); __jeu.contexte.entrees.verrouiller(); // rendu au bilan précédent
+    __jeu.demarrer(graine, -3); __jeu.contexte.entrees.verrouiller(); // rendu au bilan précédent
     let s = graine * 7919; const alea = () => (s = (s * 16807) % 2147483647) / 2147483647;
     for (const solution of ordre) for (let essai = 0; essai < max; essai++) {
       const r = await __pilote.jouer({ solution, alea, ...options }, 900);

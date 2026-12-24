@@ -142,7 +142,7 @@ export function creerMetteurEnScene(contexte) {
   }
 
   function suspendu() { // le joueur a déjà de quoi faire
-    return !!contexte.dialogues.courant || !!contexte.objectifs.saisie || etat.cache?.phase === 'fouille' || !!etat.cache?.vuEntrer
+    return !!contexte.donnees.prologue || !!contexte.dialogues.courant || !!contexte.objectifs.saisie || etat.cache?.phase === 'fouille' || !!etat.cache?.vuEntrer
       || contexte.philippe.etat === 'poursuite' || contexte.philippe.etat === 'face'
       || depuisPoursuite < R.apresPoursuite || etat.temps < R.calmeDebut;
   }

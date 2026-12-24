@@ -82,7 +82,7 @@ export function creerSocle(contexte, donnees, matieres) {
   const { bus, scene, options, etat, rendu } = contexte;
   const racine = new THREE.Group(); racine.name = donnees.id;
   const desabonner = [], jetables = [], attente = [], occulteurs = [], lumieres = [], animations = [];
-  const H = hasard(1974 + donnees.niveau);
+  const H = hasard(1974 + (Number(donnees.niveau) || 0));
   let cuisson = null, temps = 0;
   const reduit = () => !!options?.valeurs?.reduireEffets;
   const jeter = (r) => { jetables.push(r); return r; };

@@ -46,13 +46,14 @@ export function creerNiveaux(contexte, NIVEAUX, ORDRE) {
       const { temps, stats, objets, historique } = etat;
       const suivant = niveaux.suivant();
       const solution = suivant ? etat.solution : sortie; // au dernier niveau, la porte franchie décide de la fin
-      historique.niveaux.push({ id, niveau, titre, solution, temps });
+      if (contexte.donnees.prologue) etat.tempsTotal = etat.stress = 0; // l'introduction ne compte pas dans la partie
+      else historique.niveaux.push({ id, niveau, titre, solution, temps });
       for (const e of etat.evenementsJoues) historique.evenements.push({ niveau: id, ...e });
       etat.phase = suivant ? 'interlude' : 'victoire';
       bus.emit('niveau:termine', { id, solution, sortie, temps, stats: { ...stats }, objets: objets.slice() });
       if (suivant) {
         interlude = { suivant, images: 0, temps: 0, pret: false };
-        contexte.ecrans.montrerInterlude(NIVEAUX[suivant].niveau, { titre, temps, avant: etat.entree.stats, apres: stats });
+        contexte.ecrans.montrerInterlude(NIVEAUX[suivant].niveau, contexte.donnees.prologue ? null : { titre, temps, avant: etat.entree.stats, apres: stats });
         return;
       }
       const fin = etat.drapeaux.chrono ? 'chrono' : sortie;

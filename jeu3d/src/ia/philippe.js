@@ -530,8 +530,8 @@ export function creerPhilippe(contexte) {
 
   // ------------------------------------------------ à chaque image
   function update(dt) {
-    if (!annonces.debut && etat.temps >= R.annonceDebut) { annonces.debut = true; annoncer('debut'); }
-    if (!annonces.programme && etat.temps >= R.annonceProgramme) { annonces.programme = true; annoncer('programme'); }
+    if (reglages.arrivee < Infinity && !annonces.debut && etat.temps >= R.annonceDebut) { annonces.debut = true; annoncer('debut'); }
+    if (reglages.arrivee < Infinity && !annonces.programme && etat.temps >= R.annonceProgramme) { annonces.programme = true; annoncer('programme'); }
     if (philippe.etat === 'absent') {
       vu = false;
       if (etat.temps < heureArrivee || fige) return;

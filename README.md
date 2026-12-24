@@ -24,6 +24,7 @@ Ouvrir [`prototype-procedural.html`](./prototype-procedural.html) pour tester la
 
 Version horreur 3D (Three.js, première personne), dans `jeu3d/`. En ligne : <https://abbesoury.github.io/escape_from_benzoni/jeu3d/>.
 
+- **Introduction jouable**, que l'on peut passer : Valentin découvre ce que cache le coach.
 - **-3, le terrain** de handball, **-2, les vestiaires**, **-1, les salles**, **0, le rez-de-chaussée** : ils s'enchaînent, caractéristiques et objets gardés. Deux solutions par niveau, trois fins.
 - Quasi-obscurité, lampe torche que Philippe voit aussi, stress, cachettes et 18 incidents aléatoires.
 - Se faire attraper termine la partie ; on peut reprendre au début du niveau.

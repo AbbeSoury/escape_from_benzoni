@@ -5,7 +5,7 @@ export const FACE_A_FACE = {
   titre: 'LA DERNIÈRE SÉANCE',
   recit: 'Il est là, entre toi et le jour. Il a remis son sifflet droit. Il a l’air fatigué, et ce n’est pas une bonne nouvelle. Le temps ralentit.',
   repliques: [
-    '« Personne n’est jamais sorti par cette porte, Valentin. Je l’ai fait vérifier. »',
+    '« Personne n’est jamais sorti par cette porte, Valentin. Onze essais. Onze. »',
     '« Dehors, qui comptera tes tours ? Qui ? »',
     '« Encore une série. Après, on parlera de la porte. »',
   ],

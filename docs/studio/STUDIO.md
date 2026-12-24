@@ -30,6 +30,8 @@ Retour de Jules sur la V0, mot pour mot : « Pas mal pour une V0. Par contre, l'
 
 Le 24 décembre 2026, Jules a demandé le rez-de-chaussée, avec la vraie sortie et la fin de l'histoire, et une musique angoissante pendant toute la partie. Brief : `v2-hall.md`.
 
+Le même jour, Jules a demandé « une intro où tu découvres que PHilippe est un dangereux tueur en série ». Brief : `v3-intro.md`.
+
 Briefs de la V1 : `v1-commun.md` (contrat), `v1-terrain.md`, `v1-vestiaires.md`, `v1-salles.md`, dans `docs/studio/briefs/`.
 
 ## Cadre de contenu
@@ -38,7 +40,7 @@ Il s'impose à tous les textes, images et sons.
 
 - Valentin est explicitement adulte, et le jeu le dit : sa fiche d'adhérent indique « Valentin, 27 ans ».
 - Aucun contenu ni sous-entendu sexuel. Aucune réplique ambiguë sur le corps. Ne pas reprendre les répliques du jeu 2D qui le seraient.
-- Philippe veut imposer à Valentin un entraînement sans fin. Sa menace est inquiétante et ridicule, jamais autre chose.
+- Philippe est un tueur en série (décision de Jules), sous couvert d'un entraînement sans fin. Sa menace est inquiétante et ridicule, jamais sexuelle. Ses meurtres se devinent par des objets, des noms et des dates : ni sang, ni victime montrée, ni méthode décrite.
 - La tenue de sport des personnages doit rester lisible à l'écran, dès que la lampe ou une veilleuse les éclaire.
 - Vestiaires et douches (-2) sont vides et désaffectés : personne n'y est dévêtu, ni montré ni suggéré, et aucune plaisanterie ne porte dessus.
 - La mise en scène de Philippe peut faire vraiment peur. L'humour reste dans les textes, plus sec, et se tait pendant une poursuite.
@@ -74,6 +76,7 @@ Elles permettent d'avancer. Ne jamais les présenter comme acquises.
 10. **Solutions** : deux par niveau, dont une dans le noir complet au -1.
 11. **Fins (V2)** : trois, retenues d'une partie à l'autre. La grande porte, le parking, et le chronomètre arrêté, qui remplace les deux autres. La fin « porte vitrée forcée » du jeu 2D n'est pas reprise.
 12. **Rez-de-chaussée (V2)** : il fait nuit dans le hall, et le jour se lève derrière le rideau de fer. On ne le voit qu'en ouvrant une sortie.
+13. **Introduction (V3)** : jouable, et on peut la passer. Onze victimes, Valentin est la douzième. Jacques ne sait rien.
 
 ## Choix techniques
 
